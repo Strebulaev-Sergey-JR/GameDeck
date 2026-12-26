@@ -1,0 +1,199 @@
+The driver counts how fast the chip really runs.
+
+An app cannot read the chip's clock, and working it out from how long a shader takes rests on a belief
+of how much the chip does in one cycle. The chip counts its cycles itself. The kernel gives out a
+counter of them on request, a program may not choose one by itself, and it is read beside the
+always-on timer where each pass starts and ends. The figure goes to Wine's log with what is said of
+the full clock, and so does the kernel's no, where it says that.
+
+--- a/src/freedreno/vulkan/tu_device.h
++++ b/src/freedreno/vulkan/tu_device.h
+@@ -322,6 +322,12 @@ struct tu_device
+    uint32_t device_idx;
+    int fd;
+ 
++   /* KGSL: the register that counts the chip's clock cycles, which the kernel
++    * gave out, or 0 and why it gave none.
++    */
++   uint32_t cycles_reg;
++   int cycles_refused;
++
+    struct ir3_compiler *compiler;
+ 
+    /* Backup in-memory cache to be used if the app doesn't provide one */
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -63,6 +63,20 @@ kgsl_submitqueue_new(struct tu_device *d
+ 
+    queue->msm_queue_id = req.drawctxt_id;
+ 
++   /* The counters are chosen by the kernel alone: a program may only ask for one
++    * and read it. The first countable of the CP's is every cycle.
++    */
++   if (!dev->cycles_reg) {
++      struct kgsl_perfcounter_get get = {
++         .groupid = KGSL_PERFCOUNTER_GROUP_CP,
++         .countable = 0,
++      };
++      if (safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_PERFCOUNTER_GET, &get))
++         dev->cycles_refused = errno;
++      else
++         dev->cycles_reg = get.offset;
++   }
++
+    return 0;
+ }
+ 
+@@ -74,6 +88,15 @@ kgsl_submitqueue_close(struct tu_device
+    };
+ 
+    safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_DRAWCTXT_DESTROY, &req);
++
++   if (dev->cycles_reg) {
++      struct kgsl_perfcounter_put put = {
++         .groupid = KGSL_PERFCOUNTER_GROUP_CP,
++         .countable = 0,
++      };
++      safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_PERFCOUNTER_PUT, &put);
++      dev->cycles_reg = 0;
++   }
+ }
+ 
+ static void kgsl_bo_finish(struct tu_device *dev, struct tu_bo *bo);
+@@ -1538,13 +1561,16 @@ kgsl_full_clock_flag(struct tu_queue *qu
+    const uint32_t submits = ++queue->full_clock_submits;
+    if (tell || (submits >= 256 && util_is_power_of_two_nonzero(submits))) {
+       fprintf(stderr,
+-              "gamedeck: graphics chip: busy %u%% after %u submissions, full clock %s, changed %u times, the kernel said %s\n",
++              "gamedeck: graphics chip: busy %u%% after %u submissions, full clock %s, changed %u times, the kernel said %s, %u MHz by its own count%s%s\n",
+               queue->device->autotune->get_chip_percent(), submits,
+               queue->full_clock ? "asked for" : "not asked for",
+               queue->full_clock_changes,
+               queue->full_clock_error     ? strerror(queue->full_clock_error)
+               : queue->full_clock_changes ? "yes"
+-                                          : "nothing yet");
++                                          : "nothing yet",
++              queue->device->autotune->get_chip_mhz(),
++              queue->device->cycles_refused ? ", its counter was refused: " : "",
++              queue->device->cycles_refused ? strerror(queue->device->cycles_refused) : "");
+    }
+ 
+    return queue->full_clock && !queue->full_clock_error
+--- a/src/freedreno/vulkan/tu_autotune.h
++++ b/src/freedreno/vulkan/tu_autotune.h
+@@ -356,6 +356,13 @@ struct tu_autotune {
+    {
+       return load.get_percent();
+    }
++   /* How fast the chip ran while it last drew, by its own count of cycles, in
++    * millions a second. 0 where that was not counted.
++    */
++   uint32_t get_chip_mhz() const
++   {
++      return mhz.load(std::memory_order_relaxed);
++   }
+    /* Whether it has so much to draw that frames may wait for it: it is not for a chip that runs at a fraction of its
+     * clock to say how much it could do. Ends only when so little is left that it would be little at the lowest clock too.
+     */
+@@ -364,6 +371,10 @@ struct tu_autotune {
+       return load.is_behind();
+    }
+ 
++   /* Cycles and ticks of the always-on timer of the passes since the figure was last worked out. */
++   uint64_t cycles_counted = 0, cycles_ticks = 0;
++   std::atomic<uint32_t> mhz = 0;
++
+    /* Returns the optimal tile size divisor for the given CB state. */
+    uint32_t get_tile_size_divisor(struct tu_cmd_buffer *cmd_buffer);
+ 
+--- a/src/freedreno/vulkan/tu_autotune.cc
++++ b/src/freedreno/vulkan/tu_autotune.cc
+@@ -442,6 +442,13 @@ struct PACKED tu_autotune::rp_gpu_data {
+     * BV and BR overlap, but that is acceptable for the autotuner's purposes. */
+    uint64_t ts_binning_start;
+    uint64_t ts_binning_end;
++   /* The chip's cycles and the always-on timer, read one after the other where the
++    * pass starts and ends. Zero where no counter was given out.
++    */
++   uint64_t cycles_start;
++   uint64_t cycles_aon_start;
++   uint64_t cycles_end;
++   uint64_t cycles_aon_end;
+ };
+ 
+ /* Per-tile values for GMEM rendering, this structure is appended to the end of rp_gpu_data for each tile. */
+@@ -696,6 +703,16 @@ struct tu_autotune::rp_entry {
+    /* When the RP began and ended for the MEASURED algorithm, false if that is not known. Everything before the RP has
+     * left the chip at its beginning, so this is the time that was spent on this RP alone.
+     */
++   /* Adds what the chip counted over this pass, unless it was switched off on the way. */
++   void add_cycles(uint64_t *cycles, uint64_t *ticks)
++   {
++      const rp_gpu_data &gpu = get_gpu_data();
++      if (gpu.cycles_end <= gpu.cycles_start || gpu.cycles_aon_end <= gpu.cycles_aon_start)
++         return;
++      *cycles += gpu.cycles_end - gpu.cycles_start;
++      *ticks += gpu.cycles_aon_end - gpu.cycles_aon_start;
++   }
++
+    bool get_rp_span(uint64_t *start, uint64_t *end)
+    {
+       if (!map)
+@@ -729,6 +746,21 @@ struct tu_autotune::rp_entry {
+ 
+    /** CS Emission **/
+ 
++   void emit_metric_cycles(struct tu_cs *cs, uint64_t cycles_iova)
++   {
++      if (!config.is_enabled(algorithm::MEASURED) || !device->cycles_reg)
++         return;
++
++      /* Both as the CP comes by, so they are of the same moment whatever the chip draws by then. */
++      tu_cs_emit_pkt7(cs, CP_REG_TO_MEM, 3);
++      tu_cs_emit(cs, CP_REG_TO_MEM_0_REG(device->cycles_reg) | CP_REG_TO_MEM_0_CNT(2) | CP_REG_TO_MEM_0_IS_64B);
++      tu_cs_emit_qw(cs, cycles_iova);
++      tu_cs_emit_pkt7(cs, CP_REG_TO_MEM, 3);
++      tu_cs_emit(cs, CP_REG_TO_MEM_0_REG(TU_CALLX(device, __CP_ALWAYS_ON_COUNTER)({}).reg) | CP_REG_TO_MEM_0_CNT(2) |
++                        CP_REG_TO_MEM_0_IS_64B);
++      tu_cs_emit_qw(cs, cycles_iova + sizeof(uint64_t));
++   }
++
+    void emit_binning_start(struct tu_cs *cs)
+    {
+       assert(map && bo.iova);
+@@ -752,6 +784,7 @@ struct tu_autotune::rp_entry {
+ 
+       if (config.test(metric_flag::TS))
+          emit_metric_timestamp(cs, bo_iova + offsetof(rp_gpu_data, ts_start));
++      emit_metric_cycles(cs, bo_iova + offsetof(rp_gpu_data, cycles_start));
+    }
+ 
+    void emit_rp_end(struct tu_cmd_buffer *cmd, struct tu_cs *cs)
+@@ -764,6 +797,7 @@ struct tu_autotune::rp_entry {
+ 
+       if (config.test(metric_flag::TS))
+          emit_metric_timestamp(cs, bo_iova + offsetof(rp_gpu_data, ts_end));
++      emit_metric_cycles(cs, bo_iova + offsetof(rp_gpu_data, cycles_end));
+    }
+ 
+    void emit_tile_start(struct tu_cmd_buffer *cmd, struct tu_cs *cs, uint32_t tile_index)
+@@ -1802,12 +1836,19 @@ tu_autotune::process_entries()
+          uint64_t start, end;
+          if (!entry->config.is_enabled(algorithm::MEASURED) || !entry->get_rp_span(&start, &end))
+             continue;
++         entry->add_cycles(&cycles_counted, &cycles_ticks);
+          batch_start = batch_start ? MIN2(batch_start, start) : start;
+          batch_end = MAX2(batch_end, end);
+       }
+       if (batch_end)
+          load.add(batch_start, batch_end);
+ 
++      /* A millisecond of passes makes a figure that a single short one would not. */
++      if (cycles_ticks >= ALWAYS_ON_FREQUENCY_HZ / 1000) {
++         mhz.store(cycles_counted * (ALWAYS_ON_FREQUENCY_HZ / 100000) / (cycles_ticks * 10), std::memory_order_relaxed);
++         cycles_counted = cycles_ticks = 0;
++      }
++
+       batch->mark_inactive();
+       active_batches.pop_front();
+    }

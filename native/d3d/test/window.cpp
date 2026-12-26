@@ -676,7 +676,7 @@ TEST(shown_smaller) {
 // effects, text, some of which looks whether anything is in front of it, and at last all of it on the screen.
 TEST(shown_text_sharp) {
     Picture large;
-    for (const char* level : {"0", "1", "2", "3", "4", "5"}) {
+    for (const char* level : {"0", "1", "2"}) {
         Smaller s(level);
         auto world = target(320, 200), other = target(320, 200), grabbed = target(320, 200), middle = target(314, 196), glow = target(80, 50), glow2 = target(80, 50);
         P<ID3D11DepthStencilView> depth;
@@ -805,9 +805,9 @@ TEST(shown_text_sharp) {
     }
 }
 // The last effect before the text is dear: it is drawn small, what it made is made large, and the text is sharp.
-TEST(shown_text_sharp_after_dear) {
+static void sharpAfterDear(bool haze) {
     Smaller s("2");
-    auto world = target(320, 200), done = target(320, 200);
+    auto world = target(320, 200), done = target(320, 200), grabbed = target(320, 200);
     P<ID3D11SamplerState> smooth;
     D3D11_SAMPLER_DESC how = {D3D11_FILTER_MIN_MAG_MIP_LINEAR, D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_TEXTURE_ADDRESS_CLAMP, D3D11_TEXTURE_ADDRESS_CLAMP};
     how.MaxLOD = 100;
@@ -826,6 +826,11 @@ TEST(shown_text_sharp_after_dear) {
     auto copied = pixelShader("Texture2D t : register(t0); SamplerState s : register(s0); float4 ps(float4 p : SV_Position, float2 at : TEXCOORD) : SV_Target { return t.Sample(s, at); }");
     ID3D11SamplerState* samplers[] = {smooth};
     context->PSSetSamplers(0, 1, samplers);
+    D3D11_BLEND_DESC lay = {};
+    lay.RenderTarget[0] = {TRUE, D3D11_BLEND_ONE, D3D11_BLEND_INV_SRC_ALPHA, D3D11_BLEND_OP_ADD, D3D11_BLEND_ONE, D3D11_BLEND_INV_SRC_ALPHA, D3D11_BLEND_OP_ADD, 15};
+    P<ID3D11BlendState> laid;
+    OK(device->CreateBlendState(&lay, &laid));
+    auto half = pixelShader("Texture2D t : register(t0); SamplerState s : register(s0); float4 ps(float4 p : SV_Position, float2 at : TEXCOORD) : SV_Target { return float4(t.Sample(s, at).rgb, 1) * 0.5; }");
     int wrong = 0;
     bool small = false;
     auto frame = [&] {
@@ -833,6 +838,17 @@ TEST(shown_text_sharp_after_dear) {
         drawInto(world);
         s.draw(s.scene);
         for (LONG i = 0; i < 30; i++) s.part(0, 0, 1, {200 + i * 3, 40, 202 + i * 3, 80});
+        if (haze) {
+            // It lies over the scene, made of a copy of that, and a leaf is before it.
+            context->CopyResource(grabbed.texture, world.texture);
+            for (LONG i = 0; i < 30; i++) s.part(0, 1, 1, {200 + i * 3, 90, 202 + i * 3, 120});
+            context->VSSetShader(wide, nullptr, 0);
+            context->OMSetBlendState(laid, nullptr, ~0u);
+            s.draw(half, {grabbed.read});
+            context->OMSetBlendState(nullptr, nullptr, ~0u);
+            context->VSSetShader(s.vs, nullptr, 0);
+            s.part(1, 1, 0, {250, 60, 260, 70});
+        }
         drawInto(done);
         context->VSSetShader(wide, nullptr, 0);
         s.draw(dear, {world.read});
@@ -857,6 +873,9 @@ TEST(shown_text_sharp_after_dear) {
     if (wrong) printf("info: %d times it was not as drawn\n", wrong);
     CHECK(wrong == 0);
 }
+TEST(shown_text_sharp_after_dear) { sharpAfterDear(false); }
+// The scene goes on behind a copy of it that haze looks at, and that is no reason for all of it to be large.
+TEST(shown_text_sharp_after_haze) { sharpAfterDear(true); }
 // A game that looks at its scene pixel by pixel asks for the nearest. When the scene is smaller that would make
 // blocks of it, so it has to be made large smoothly all the same.
 TEST(shown_smooth_from_nearest) {

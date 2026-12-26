@@ -65,7 +65,7 @@ static std::string settled(const std::string& frame) {
 
 #define SIZES(given, wanted) \
     do { \
-        if (const std::string is = given; is != wanted) failures++, printf("%s:%d: %s is %s\n", __FILE__, __LINE__, #given, is.c_str()); \
+        if (const std::string is = given; is != (wanted)) failures++, printf("%s:%d: %s is %s\n", __FILE__, __LINE__, #given, is.c_str()); \
     } while (0)
 
 int main() {
@@ -122,6 +122,23 @@ int main() {
         settled(order, "200 a b$ 30 c");
         SIZES(draw(order, "200 a b$ c"), "...#");
         SIZES(draw(order, "200 a b$ 30! c"), "...##");
+    }
+    // Haze looks at a copy of the scene, and the scene goes on where it was, with a leaf or two before that haze. However
+    // many of them there are, nothing of it is large before the game draws what the player reads.
+    for (const char* leaves : {"", "1 ", "5 "})
+        for (const char* text : {"13 ", "30 "}) {
+            const std::string frame = std::string("106 g~ 95 X ") + leaves + "h~ H b c_ d e$ " + text + "f g", sizes = settled(frame);
+            SIZES(sizes, *leaves ? ".........#.###" : "........#.###");
+        }
+    {
+        // Nor when there is nothing to read for a while, be it a short or a long one, and it is sharp when it comes back.
+        gd::Order order;
+        const std::string frame = "106 g~ 95 X 1 h~ H b c_ d e$ 13 f g", without = "106 g~ 95 X 1 h~ H b c_ d e$ f g";
+        settled(order, frame);
+        for (int frames : {30, 400, 3000}) {
+            SIZES(settled(order, without, frames), ".........#.##");
+            SIZES(settled(order, frame, 30), ".........#.###");
+        }
     }
     // But not when what the player reads goes through it.
     SIZES(settled("200 a b 20 c$ d 2"), "..#####");

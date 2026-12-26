@@ -103,7 +103,7 @@ class PadButtons(words: String) {
     companion object {
         /** In the order of their bits, and the triggers after them. */
         val names: List<String> = Press.all.filter { it.kind == Press.Kind.PAD || it.name == "LT" || it.name == "RT" }.map { it.name }
-        val labels: List<String> = names.map { Press.of(it)!!.label }
+        val labels: List<String> = names.map { Press.of(it)!!.full }
         private val LEFT_TRIGGER = names.indexOf("LT")
         private val RIGHT_TRIGGER = names.indexOf("RT")
 
@@ -205,6 +205,23 @@ class Gamepads(context: Context) : InputManager.InputDeviceListener {
         } else {
             buttons.turn(device.real, device.told)
             device.told.send(id)
+        }
+    }
+
+    /** Lets go of all that is held, for when the game is not to hear the controllers for a while. */
+    fun release() {
+        for ((id, device) in devices) {
+            device.real.run {
+                buttons = 0
+                lx = 0
+                ly = 0
+                rx = 0
+                ry = 0
+                lt = 0
+                rt = 0
+            }
+            device.hatMask = 0
+            send(id, device)
         }
     }
 

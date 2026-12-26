@@ -32,6 +32,7 @@ namespace Guest {
         [MethodImpl(MethodImplOptions.InternalCall)] public static extern IntPtr Function(int number);
         [MethodImpl(MethodImplOptions.InternalCall)] public static extern int Use(IntPtr function, int times);
         [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Collect();
+        [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Swap(object[] all, uint seed, int length);
         [MethodImpl(MethodImplOptions.InternalCall)] public static extern void Say(string text);
     }
 
@@ -100,6 +101,16 @@ namespace Guest {
             int wrong = 0; var all = new Thread[threads];
             for (int t = 0; t < threads; t++) { all[t] = new Thread(() => { Node kept = Tree(10); for (int i = 0; i < 60; i++) { Node fresh = Tree(9); if (Count(fresh) != 1023) Interlocked.Increment(ref wrong); Node at = kept; for (int n = i; n != 0; n >>= 1) { if ((n & 1) != 0) { if (at.Left == null) break; at.Left = n == 1 ? Tree(at.Left.Value) : at.Left; at = at.Left; } else { if (at.Right == null) break; at = at.Right; } } if (Count(kept) != 2047) Interlocked.Increment(ref wrong); if (i % 20 == 0) Host.Collect(); } }); all[t].Start(); }
             foreach (var thread in all) thread.Join(); return wrong + " wrong";
+        }
+        // Whatever is taken for garbage by mistake is soon one of the nodes with a value below nothing.
+        public static string Untold() {
+            var all = new object[100000]; for (int n = 0; n < all.Length; n++) all[n] = new Node { Value = n };
+            bool done = false; var collecting = new Thread(() => { while (!Volatile.Read(ref done)) Host.Collect(); }); collecting.Start();
+            for (uint turn = 0; turn < 1500; turn++) { Host.Swap(all, turn, all.Length); for (int n = 0; n < 300; n++) new Node { Value = -1 }; }
+            Volatile.Write(ref done, true); collecting.Join();
+            var seen = new bool[all.Length]; int wrong = 0;
+            foreach (Node node in all) if (node.Value < 0 || node.Data.Length != 8 || seen[node.Value]) wrong++; else seen[node.Value] = true;
+            return wrong + " wrong";
         }
         public static string Library() {
             var words = new Dictionary<string, int>(); foreach (string word in "one two three two three three".Split(' ')) { int n; words.TryGetValue(word, out n); words[word] = n + 1; }

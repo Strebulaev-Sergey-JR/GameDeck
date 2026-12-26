@@ -1,39 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/shell_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:orientation="vertical">
+
+    <!-- Said over everything while a talk goes on: the microphone is open. -->
+    <TextView
+        android:id="@+id/call_bar"
+        style="@style/Body"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="?attr/accent"
+        android:clickable="true"
+        android:drawablePadding="8dp"
+        android:drawableTint="?attr/onAccent"
+        android:drawableStart="@drawable/ic_mic"
+        android:ellipsize="end"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="?attr/onAccent"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <!-- While a game waits behind the app. -->
+    <TextView
+        android:id="@+id/game_bar"
+        style="@style/Body"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="?attr/cardHigh"
+        android:clickable="true"
+        android:drawablePadding="8dp"
+        android:drawableTint="?attr/accent"
+        android:drawableStart="@drawable/ic_play"
+        android:ellipsize="end"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textSize="14sp"
+        android:visibility="gone" />
 
     <LinearLayout
-        android:id="@+id/rail"
-        android:layout_width="88dp"
-        android:layout_height="match_parent"
-        android:background="#80090C12"
-        android:orientation="vertical"
-        android:padding="6dp">
+        android:id="@+id/shell_root"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
 
-        <TextView android:id="@+id/tab_library" style="@style/Tab" android:drawableTop="@drawable/ic_library" android:text="@string/tab_library" />
+        <LinearLayout
+            android:id="@+id/rail"
+            android:layout_width="88dp"
+            android:layout_height="match_parent"
+            android:background="#80090C12"
+            android:orientation="vertical"
+            android:padding="6dp">
 
-        <TextView android:id="@+id/tab_steam" style="@style/Tab" android:drawableTop="@drawable/ic_store" android:text="@string/tab_steam" />
+            <TextView android:id="@+id/tab_library" style="@style/Tab" android:drawableTop="@drawable/ic_library" android:text="@string/tab_library" />
 
-        <TextView android:id="@+id/tab_settings" style="@style/Tab" android:drawableTop="@drawable/ic_settings" android:text="@string/tab_settings" />
+            <TextView android:id="@+id/tab_steam" style="@style/Tab" android:drawableTop="@drawable/ic_store" android:text="@string/tab_steam" />
+
+            <TextView android:id="@+id/tab_settings" style="@style/Tab" android:drawableTop="@drawable/ic_settings" android:text="@string/tab_settings" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+            <include layout="@layout/page_library" />
+
+            <include layout="@layout/page_game" />
+
+            <include layout="@layout/page_options" />
+
+            <include layout="@layout/page_settings" />
+
+            <include layout="@layout/page_steam" />
+        </FrameLayout>
     </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/content"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
-
-        <include layout="@layout/page_library" />
-
-        <include layout="@layout/page_game" />
-
-        <include layout="@layout/page_options" />
-
-        <include layout="@layout/page_settings" />
-
-        <include layout="@layout/page_steam" />
-    </FrameLayout>
 </LinearLayout>

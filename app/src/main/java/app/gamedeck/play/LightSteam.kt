@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import app.gamedeck.Explained
 import app.gamedeck.Games
 import app.gamedeck.GameContent
 import app.gamedeck.Language
@@ -16,6 +17,7 @@ import app.gamedeck.SteamLink
 import app.gamedeck.Wine
 import app.gamedeck.light.Board
 import app.gamedeck.light.Clan
+import app.gamedeck.light.Clash
 import app.gamedeck.light.Desk
 import app.gamedeck.light.Entry
 import app.gamedeck.light.Glance
@@ -75,7 +77,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /** Steam does not let the account play the game now, for the reason in [message]. */
-class NotAllowedException(message: String) : IOException(message)
+class NotAllowedException(message: String) : Explained(message)
 
 /**
  * Deviant's own light Steam: answers a game in the player's name with what Steam's servers say, in
@@ -197,9 +199,10 @@ class LightSteam private constructor(
 
     /**
      * Gets the saves from Steam's cloud and puts the libraries in place. The game is started by what
-     * this returns.
+     * this returns. [settle] asks the player which saves stay where both have changed: true for the
+     * phone's, false for the cloud's, null to decide later.
      */
-    fun start(wine: Wine, program: File, arguments: String, folder: File): List<String> {
+    fun start(wine: Wine, program: File, arguments: String, folder: File, settle: (Clash) -> Boolean?): List<String> {
         val libraries = File(wine.prefix, "drive_c/${SteamAccount.FOLDER}")
         for (library in LIBRARIES) {
             val target = File(libraries.apply { mkdirs() }, library)
@@ -210,14 +213,14 @@ class LightSteam private constructor(
         account.cloud(facts)?.begin()
         account.begin()
         SteamLater.plan(context)
-        if (online()) {
-            val saved = askers.submit { if (line.wait(SAVES) != null) sync() }
-            try {
-                saved.get(SAVES, TimeUnit.SECONDS)
-            } catch (e: TimeoutException) {
-                Log.i(TAG, "the saves are not here in time")
-            } catch (e: ExecutionException) {
-                Log.w(TAG, "the saves could not be fetched", e.cause)
+        if (online() && bringSaves(SAVES) == false) {
+            val mine = account.clash?.let(settle)
+            if (mine != null) {
+                account.choose(mine)
+                // The player waits for the cloud's saves, and must not be given the phone's in their place.
+                if (bringSaves(CHOSEN_SAVES) != true && !mine) {
+                    throw NotAllowedException(Language.wrap(context).getString(R.string.saves_not_fetched))
+                }
             }
         }
         plays = true
@@ -229,10 +232,24 @@ class LightSteam private constructor(
         return SteamClient.playLight(context, wine, program, arguments, folder, "C:\\${SteamAccount.FOLDER}", me and 0xffffffffL)
     }
 
+    /** Null when that did not come to an end in [seconds], false when the player has to choose first. */
+    private fun bringSaves(seconds: Long): Boolean? {
+        val saved = askers.submit<Boolean?> { if (line.wait(SAVES) != null) sync() else null }
+        return try {
+            saved.get(seconds, TimeUnit.SECONDS)
+        } catch (e: TimeoutException) {
+            Log.i(TAG, "the saves are not here in time")
+            null
+        } catch (e: ExecutionException) {
+            Log.w(TAG, "the saves could not be fetched", e.cause)
+            null
+        }
+    }
+
     @Synchronized
-    private fun sync() {
+    private fun sync(): Boolean {
         val joined = line.now ?: throw IOException("No connection")
-        account.cloud(facts)?.sync(SteamCloud(joined, appId, facts.build)) { !plays }
+        return account.cloud(facts)?.sync(SteamCloud(joined, appId, facts.build)) { !plays } ?: true
     }
 
     // --- The connection
@@ -570,8 +587,11 @@ class LightSteam private constructor(
         plays = false
         try {
             account.sendStats(joined)
-            account.cloud(facts)?.sync(SteamCloud(joined, appId, facts.build)) { over() }
+            val whole = account.cloud(facts)?.sync(SteamCloud(joined, appId, facts.build)) { over() } ?: true
             if (!over()) return
+            // The saves wait for the player's word, on the game's page.
+            if (!whole) return Saves.tell(context, appId)
+            Saves.quiet(context, appId)
             account.done()
             if (SteamAccount.open(context, me).isEmpty()) SteamLater.stop(context)
         } catch (e: IOException) {
@@ -620,9 +640,13 @@ class LightSteam private constructor(
         private const val MOST_ITEMS = 100
         private const val DAY = 24 * 60 * 60L
 
-        /** Seconds to wait for a first sign-on, for saves, for stats known from before and not known, and at the end. */
+        /**
+         * Seconds to wait for a first sign-on, for saves, for those the player has chosen, for stats
+         * known from before and not known, and at the end.
+         */
         private const val FIRST = 30L
         private const val SAVES = 15L
+        private const val CHOSEN_SAVES = 120L
         private const val KNOWN = 5L
         private const val UNKNOWN = 20L
         private const val FINISH = 8L

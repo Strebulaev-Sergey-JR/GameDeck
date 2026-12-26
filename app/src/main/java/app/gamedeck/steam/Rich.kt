@@ -6,7 +6,13 @@ import android.net.Uri
  * A message as it is shown: Steam writes stickers, pictures and faces into the text as marks. Only
  * Steam's own addresses are fetched by themselves; any other stays a link to press.
  */
-class Rich(val text: String, val picture: String? = null, val small: Boolean = false, val name: String? = null) {
+class Rich(
+    val text: String,
+    val picture: String? = null,
+    val small: Boolean = false,
+    val name: String? = null,
+    val invite: Invite? = null,
+) {
     companion object {
         private const val ECONOMY = "https://community.akamai.steamstatic.com/economy"
 
@@ -18,8 +24,22 @@ class Rich(val text: String, val picture: String? = null, val small: Boolean = f
         private val ADDRESS = Regex("""\[url=([^\]]+)\]([^\[]*)\[/url\]""")
         private val STEAMS = Regex("""https://[^/]*(?:steamusercontent\.com|steamstatic\.com|steamuserimages-a\.akamaihd\.net)/.*""")
 
+        // An invitation into a game, as Steam writes it into a conversation.
+        private val INVITE = Regex("""\[(?:lobby|game)invite\b([^\]]*)\](?:\[/(?:lobby|game)invite\])?""")
+        private val MARK = Regex("""(\w+)="?([^"\]]*?)"?(?=\s+\w+=|\s*$)""")
+
+        private fun invitation(marks: String): Invite? {
+            val told = MARK.findAll(marks.trim()).associate { it.groupValues[1].lowercase() to it.groupValues[2] }
+            val appId = told["appid"]?.toIntOrNull() ?: return null
+            val lobby = (told["lobbyid"] ?: told["lobbysteamid"])?.toLongOrNull()
+            return Invite(appId, told["connect"]?.ifEmpty { null } ?: lobby?.let { "+connect_lobby $it" })
+        }
+
         fun of(message: String): Rich {
             val whole = message.trim()
+            INVITE.find(whole)?.let { found ->
+                invitation(found.groupValues[1])?.let { return Rich(whole.removeRange(found.range).trim(), invite = it) }
+            }
             STICKER.find(whole)?.let {
                 val name = it.groupValues[1].ifEmpty { it.groupValues[2] }
                 return Rich(whole.removeRange(it.range).trim(), "$ECONOMY/sticker/${Uri.encode(name)}", name = name)

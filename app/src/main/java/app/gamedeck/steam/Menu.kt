@@ -18,44 +18,43 @@ class Menu(page: SteamPage) : Screen(page) {
     }
     override val view = ScrollView(page.activity).apply { addView(rows) }
     override val title: String = page.activity.getString(R.string.steam_more)
-    override val apart get() = true
 
     init {
         val store = SteamPage.STORE
         val community = SteamPage.COMMUNITY
         section(R.string.steam_friends)
-        row(R.string.steam_voice) { page.chatPage() }
-        web(R.string.steam_add_friend, "$community/my/friends/add")
-        web(R.string.steam_requests, "$community/my/friends/pending")
-        web(R.string.steam_groups, "$community/my/groups")
+        row(R.string.steam_voice, R.drawable.ic_call) { page.chatPage() }
+        web(R.string.steam_add_friend, R.drawable.ic_add_person, "$community/my/friends/add")
+        web(R.string.steam_requests, R.drawable.ic_people, "$community/my/friends/pending")
+        web(R.string.steam_groups, R.drawable.ic_people, "$community/my/groups")
         section(R.string.steam_mine)
-        web(R.string.steam_profile, Profile.address(page.session.steamId))
-        web(R.string.steam_notifications, "$community/my/notifications")
-        web(R.string.steam_inventory, "$community/my/inventory/")
-        web(R.string.steam_trades, "$community/my/tradeoffers/")
-        web(R.string.steam_badges, "$community/my/badges")
-        web(R.string.steam_screenshots, "$community/my/screenshots/")
-        web(R.string.steam_reviews, "$community/my/recommended/")
-        web(R.string.steam_activity, "$community/my/home/")
+        web(R.string.steam_profile, R.drawable.ic_person, Profile.address(page.session.steamId))
+        web(R.string.steam_notifications, R.drawable.ic_bell, "$community/my/notifications")
+        web(R.string.steam_inventory, R.drawable.ic_cube, "$community/my/inventory/")
+        web(R.string.steam_trades, R.drawable.ic_sync, "$community/my/tradeoffers/")
+        web(R.string.steam_badges, R.drawable.ic_badge, "$community/my/badges")
+        web(R.string.steam_screenshots, R.drawable.ic_picture, "$community/my/screenshots/")
+        web(R.string.steam_reviews, R.drawable.ic_text, "$community/my/recommended/")
+        web(R.string.steam_activity, R.drawable.ic_bolt, "$community/my/home/")
         section(R.string.steam_community)
-        web(R.string.steam_market, "$community/market/")
-        web(R.string.steam_discussions, "$community/discussions/")
-        web(R.string.steam_workshop, "$community/workshop/")
-        web(R.string.steam_news, "$store/news/")
-        web(R.string.steam_broadcasts, "$community/?subsection=broadcasts")
+        web(R.string.steam_market, R.drawable.ic_cart, "$community/market/")
+        web(R.string.steam_discussions, R.drawable.ic_chat, "$community/discussions/")
+        web(R.string.steam_workshop, R.drawable.ic_wrench, "$community/workshop/")
+        web(R.string.steam_news, R.drawable.ic_news, "$store/news/")
+        web(R.string.steam_broadcasts, R.drawable.ic_broadcast, "$community/?subsection=broadcasts")
         section(R.string.steam_store)
-        web(R.string.steam_points, "$store/points/shop")
-        web(R.string.steam_recommended, "$store/recommended/")
-        web(R.string.steam_queue, "$store/explore/")
-        web(R.string.steam_charts, "$store/charts/")
+        web(R.string.steam_points, R.drawable.ic_star, "$store/points/shop")
+        web(R.string.steam_recommended, R.drawable.ic_check, "$store/recommended/")
+        web(R.string.steam_queue, R.drawable.ic_layers, "$store/explore/")
+        web(R.string.steam_charts, R.drawable.ic_bars, "$store/charts/")
         section(R.string.steam_account)
-        web(R.string.steam_account_details, "$store/account/")
-        web(R.string.steam_wallet, "$store/steamaccount/addfunds")
-        web(R.string.steam_history, "$store/account/history/")
-        web(R.string.steam_redeem, "$store/account/registerkey")
-        web(R.string.steam_preferences, "$store/account/preferences/")
-        web(R.string.steam_family, "$store/account/familymanagement")
-        web(R.string.steam_support, "https://help.steampowered.com/")
+        web(R.string.steam_account_details, R.drawable.ic_person, "$store/account/")
+        web(R.string.steam_wallet, R.drawable.ic_wallet, "$store/steamaccount/addfunds")
+        web(R.string.steam_history, R.drawable.ic_timer, "$store/account/history/")
+        web(R.string.steam_redeem, R.drawable.ic_key, "$store/account/registerkey")
+        web(R.string.steam_preferences, R.drawable.ic_tune, "$store/account/preferences/")
+        web(R.string.steam_family, R.drawable.ic_people, "$store/account/familymanagement")
+        web(R.string.steam_support, R.drawable.ic_help, "https://help.steampowered.com/")
     }
 
     override fun top() {
@@ -72,11 +71,12 @@ class Menu(page: SteamPage) : Screen(page) {
         )
     }
 
-    private fun web(words: Int, address: String) = row(words) { page.site(address, page.activity.getString(words)) }
+    private fun web(words: Int, icon: Int, address: String) =
+        row(words, icon, web = true) { page.site(address, page.activity.getString(words)) }
 
-    private fun row(words: Int, open: () -> Unit) {
+    private fun row(words: Int, icon: Int, web: Boolean = false, open: () -> Unit) {
         val into = group ?: menuGroup(rows).also { group = it }
-        menuRow(into, words, open)
+        menuRow(into, words, icon, web, open)
     }
 }
 
@@ -88,9 +88,14 @@ internal fun menuGroup(into: LinearLayout): LinearLayout {
     return group
 }
 
-internal fun menuRow(group: LinearLayout, words: Int, open: () -> Unit) {
+/** A row of such a card: with a picture of what it is, and marked where it leads to Steam's website. */
+internal fun menuRow(group: LinearLayout, words: Int, icon: Int = 0, web: Boolean = false, open: () -> Unit) =
+    menuRow(group, group.context.getString(words), icon, web, open)
+
+internal fun menuRow(group: LinearLayout, words: CharSequence, icon: Int = 0, web: Boolean = false, open: () -> Unit) {
     val row = LayoutInflater.from(group.context).inflate(R.layout.item_menu, group, false) as TextView
-    row.setText(words)
+    row.text = words
+    row.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, if (web) R.drawable.ic_site else R.drawable.ic_chevron, 0)
     row.setOnClickListener { open() }
     group.addView(row)
 }

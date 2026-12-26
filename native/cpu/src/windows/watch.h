@@ -8,6 +8,11 @@
 
 namespace cpu {
 
+#ifdef __arm64ec__
+// What the translator keeps for the thread with this block of Windows, if it runs x86 code at all.
+State* stateAt(const void* teb);
+#endif
+
 // Now and then this looks where the two busiest threads are. That stops them for a moment, so it is done
 // a few hundred times in a row and only a few times in all, once a game had the time to get going.
 class Watch {
@@ -19,6 +24,7 @@ public:
 private:
     struct One {
         HANDLE thread = nullptr;
+        const void* block = nullptr;  // what Windows keeps of it
         uint64_t before = 0;  // what it took until the round began
         uint32_t looks = 0, inCode = 0, whole = 0, loose = 0, orders = 0;
         std::map<uint64_t, uint32_t> places;

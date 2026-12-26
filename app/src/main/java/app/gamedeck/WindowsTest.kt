@@ -18,6 +18,14 @@ object WindowsTest {
         private set
     var running = false
         private set
+
+    /** Whether the last run found everything in order, or null while none has ended. */
+    var passed: Boolean? = null
+        private set
+
+    /** What the run is busy with, in the player's words, where there are any. */
+    var step = ""
+        private set
     var listener: (() -> Unit)? = null
 
     /** Whether the player has the page with the report before him. */
@@ -26,6 +34,8 @@ object WindowsTest {
     fun start(context: Context) {
         if (running) return
         running = true
+        passed = null
+        step = ""
         report = "${Phone.chip}, Android API ${android.os.Build.VERSION.SDK_INT}"
         listener?.invoke()
         val app = Language.wrap(context.applicationContext)
@@ -48,14 +58,29 @@ object WindowsTest {
                 }
             }
 
+            fun say(words: String) {
+                main.post {
+                    step = words
+                    listener?.invoke()
+                }
+            }
+
+            // A line in the player's language is shown to him as well.
+            fun tell(line: String) {
+                show(line)
+                say(line)
+            }
+
+            var good = false
             try {
                 // By what the last game has left in Wine's log, which begins anew here.
                 if (!playing) Parts.judge(app, wine.log)
-                Ready.alone(app, ::show) {
-                    WindowsRuntime.install(app, ::show)
-                    show(app.getString(R.string.preparing_windows))
+                Ready.alone(app, ::tell) {
+                    WindowsRuntime.install(app, ::tell)
+                    tell(app.getString(R.string.preparing_windows))
                     timed(::show, "Windows is set up") { wine.prepare() }
                 }
+                say("")
                 timed(::show, "A 64-bit program ran") { show(wine.run(120, "cmd.exe", "/c", "ver")) }
                 // This one is made for a PC processor, so it only runs if translation works.
                 timed(::show, "A 32-bit PC program ran") {
@@ -63,9 +88,10 @@ object WindowsTest {
                 }
                 if (!playing) {
                     Drivers.time(app, ::show)
-                    CSharp.check(app, { watched }, ::show)
+                    CSharp.check(app, { watched }, ::tell)
                 }
                 show("Everything works")
+                good = true
             } catch (e: Exception) {
                 show("Failed: ${e.message}")
                 if (wine.log.isFile) show(wine.log.readText().takeLast(4000))
@@ -74,6 +100,8 @@ object WindowsTest {
                     end(app, wine)
                 } finally {
                     main.post {
+                        passed = good
+                        step = ""
                         running = false
                         listener?.invoke()
                     }

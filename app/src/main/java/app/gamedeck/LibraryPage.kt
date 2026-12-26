@@ -8,12 +8,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.BaseAdapter
+import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListPopupWindow
 import android.widget.ListView
 import android.widget.ProgressBar
+import android.widget.Switch
 import android.widget.TextView
 
 /**
@@ -26,6 +29,7 @@ class LibraryPage(
     private val open: (Game) -> Unit,
     private val play: (Game) -> Unit,
     private val reload: () -> Unit,
+    private val signInAgain: () -> Unit,
 ) {
     private enum class Sort(val label: Int) { RECENT(R.string.sort_recent), NAME(R.string.sort_name), TIME(R.string.sort_time) }
 
@@ -98,6 +102,16 @@ class LibraryPage(
         inTop<View>(R.id.downloading).setOnClickListener {
             games.firstOrNull { it.appId == Downloads.current?.appId }?.let(open)
         }
+        inTop<View>(R.id.downloading_pause).setOnClickListener {
+            val download = Downloads.current ?: return@setOnClickListener
+            if (download.running) {
+                DownloadService.pause(activity)
+            } else {
+                activity.download(download.appId, download.name, (download.total - download.done).coerceAtLeast(0))
+            }
+        }
+        inTop<Switch>(R.id.downloading_during_games).setOnCheckedChangeListener { _, on -> DownloadQueue.setDuringGames(activity, on) }
+        inTop<View>(R.id.sign_in_again).setOnClickListener { signInAgain() }
         filter()
     }
 
@@ -186,8 +200,11 @@ class LibraryPage(
         inTop<TextView>(R.id.library_problem).apply {
             // Without any games the same is said in their place.
             visibility = if (problem != null && games.isNotEmpty()) View.VISIBLE else View.GONE
-            problem?.let(::setText)
+            // With a button under it, the warning need not say what to do.
+            problem?.let { setText(if (it == R.string.error_web_session) R.string.session_refused else it) }
         }
+        inTop<View>(R.id.sign_in_again).visibility =
+            if (problem == R.string.error_web_session && games.isNotEmpty()) View.VISIBLE else View.GONE
         inTop<View>(R.id.filters).visibility = if (games.isEmpty()) View.GONE else View.VISIBLE
         inTop<TextView>(R.id.filter_words).text = counted(showing)
         inTop<TextView>(R.id.sort_words).setText(sort.label)
@@ -204,13 +221,39 @@ class LibraryPage(
         showDownload()
     }
 
+    /** The download that goes on, waits or has stopped short, with what can be done about it. */
     private fun showDownload() {
-        val download = Downloads.current?.takeIf { it.running }
+        val download = Downloads.current
         inTop<View>(R.id.downloading).visibility = if (download != null) View.VISIBLE else View.GONE
         if (download == null) return
+        inTop<TextView>(R.id.downloading_state).setText(
+            when {
+                download.running -> R.string.downloading
+                download.waiting -> R.string.download_waiting
+                else -> R.string.download_paused
+            },
+        )
         inTop<TextView>(R.id.downloading_name).text = download.name
-        inTop<TextView>(R.id.downloading_done).text = activity.percent(download)
+        inTop<ImageButton>(R.id.downloading_pause).apply {
+            setImageResource(if (download.running) R.drawable.ic_pause else R.drawable.ic_download)
+            contentDescription = activity.getString(if (download.running) R.string.pause else R.string.resume)
+        }
         inTop<ProgressBar>(R.id.downloading_bar).progress = download.permille
+        val error = download.error
+        inTop<TextView>(R.id.downloading_done).text = when {
+            error == R.string.error_space -> activity.getString(error, activity.size(download.missingSpace))
+            error == R.string.error_web_session -> activity.getString(R.string.session_refused)
+            error != null -> activity.getString(error)
+            download.total > 0 -> "${activity.progressWords(download)} · ${activity.percent(download)}"
+            download.running -> activity.getString(R.string.download_preparing)
+            else -> ""
+        }
+        inTop<TextView>(R.id.downloading_queue).apply {
+            val waiting = DownloadQueue.all(activity).size
+            visibility = if (waiting > 0) View.VISIBLE else View.GONE
+            text = activity.getString(R.string.queue_more, waiting)
+        }
+        inTop<Switch>(R.id.downloading_during_games).isChecked = DownloadQueue.duringGames(activity)
     }
 
     /** Follows what has been downloaded or deleted, without disturbing the list. */
@@ -233,21 +276,34 @@ class LibraryPage(
 
     private fun showState(tile: View, game: Game) {
         val download = Downloads.current?.takeIf { it.appId == game.appId }
-        val badge = tile.findViewById<ImageView>(R.id.badge)
-        val icon = when {
-            download?.running == true -> R.drawable.ic_download
-            download != null -> R.drawable.ic_pause
-            game.appId in onPhone.complete -> R.drawable.ic_check
-            else -> 0
+        tile.findViewById<TextView>(R.id.badge).apply {
+            text = when {
+                download != null -> activity.getString(R.string.percent, download.permille / 10)
+                game.appId in onPhone.complete -> activity.getString(R.string.download_done)
+                else -> null
+            }
+            visibility = if (text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            // A percentage alone does not say whether it moves.
+            val icon = when {
+                download == null -> 0
+                download.running -> R.drawable.ic_download
+                else -> R.drawable.ic_pause
+            }
+            setCompoundDrawablesRelative(
+                if (icon == 0) null else activity.getDrawable(icon)?.mutate()?.apply {
+                    setBounds(0, 0, px(12), px(12))
+                    setTint(currentTextColor)
+                },
+                null, null, null,
+            )
         }
-        badge.visibility = if (icon == 0) View.GONE else View.VISIBLE
-        if (icon != 0) badge.setImageResource(icon)
         tile.findViewById<ProgressBar>(R.id.tile_bar).apply {
             visibility = if (download != null && download.total > 0) View.VISIBLE else View.GONE
             progress = download?.permille ?: 0
         }
         tile.stateDescription = when {
-            download?.running == true -> activity.getString(R.string.downloads)
+            download?.running == true -> activity.getString(R.string.downloading)
+            download?.waiting == true -> activity.getString(R.string.download_waiting)
             download != null -> activity.getString(R.string.download_paused)
             game.appId in onPhone.complete -> activity.getString(R.string.download_done)
             else -> null
@@ -304,7 +360,7 @@ class LibraryPage(
         view.findViewById<TextView>(R.id.empty_text).setText(
             when {
                 waiting -> R.string.library_loading
-                failed -> problem!!
+                failed -> if (problem == R.string.error_web_session) R.string.session_refused else problem!!
                 games.isEmpty() -> R.string.library_empty
                 showing == Show.DOWNLOADED && onPhone.complete.isEmpty() -> R.string.none_on_phone
                 else -> R.string.nothing_found
@@ -312,7 +368,10 @@ class LibraryPage(
         )
         view.findViewById<View>(R.id.empty_retry).apply {
             visibility = if (failed && !waiting) View.VISIBLE else View.GONE
-            setOnClickListener { reload() }
+            // Trying again does not help where Steam wants a new sign-in.
+            val refused = problem == R.string.error_web_session
+            (this as Button).setText(if (refused) R.string.sign_in_again else R.string.try_again)
+            setOnClickListener { if (refused) signInAgain() else reload() }
         }
         return view
     }

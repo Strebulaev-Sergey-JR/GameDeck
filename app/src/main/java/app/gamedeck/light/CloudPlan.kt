@@ -3,15 +3,18 @@ package app.gamedeck.light
 /** A save as it is on the phone or in Steam's cloud. [time] is in Unix seconds. */
 class Save(val sha: String, val size: Long, val time: Long)
 
-/** What to do with one save. [keep]: both have changed, so the one that gives way is put aside first. */
+/**
+ * What to do with one save. [keep]: both have changed, so the player says which gives way, and that one
+ * is put aside first.
+ */
 class Step(val name: String, val act: Act, val keep: Boolean = false) {
     enum class Act { FETCH, DROP_HERE, SEND, DROP_THERE }
 }
 
 /**
  * Brings the saves on the phone and in Steam's cloud together. [before] is what both had after the
- * last time, so it is plain which side has changed. Where both have, the newer one stays, and
- * nothing is thrown away unseen.
+ * last time, so it is plain which side has changed. Where both have, the step is marked with [Step.keep]
+ * and names the newer one, which [SaveSync] does not do before the player has chosen.
  */
 fun planSaves(here: Map<String, Save>, there: Map<String, Save>, before: Map<String, String>): List<Step> {
     val steps = ArrayList<Step>()

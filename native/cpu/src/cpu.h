@@ -70,6 +70,9 @@ struct alignas(16) State {
     // Where the thread goes on instead, if somebody said so while it was stopped among our own code.
     // That is over first, as it may have a lock.
     const Registers* wanted = nullptr;
+    // The place in the processor's own code at which the thread was last stopped. Others are told only of the
+    // program's place there, and whoever asks where the time goes wants to know the other.
+    uint64_t stoppedAt = 0;
 
     uint32_t flags() const;  // as x86 keeps them
     void setFlags(uint32_t flags);
@@ -201,6 +204,7 @@ struct Counts {
     uint64_t ahead = 0;          // stretches among them that were translated before the program came there
     uint64_t loose = 0;          // and those that compare the program's code with what it was each time they run
     uint64_t anew = 0;           // and those that took the place of an earlier one
+    uint64_t again = 0;          // and those made of code that had been translated before and is as it was then
     uint64_t rooms = 0;          // how many rooms were begun
     uint64_t full = 0;           // hundredths of the latest that are taken, of what it may fill for now
     uint64_t size = 0;           // and how many bytes that is

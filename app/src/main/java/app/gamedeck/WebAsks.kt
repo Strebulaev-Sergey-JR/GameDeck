@@ -56,7 +56,25 @@ class WebAsks(private val activity: Activity, private val heard: () -> Unit) {
         heard()
     }
 
+    private var photo: ((Uri) -> Unit)? = null
+
+    /** Lets the player choose a picture, for the app's own screens. */
+    fun pick(done: (Uri) -> Unit) {
+        photo = done
+        try {
+            activity.startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), PHOTO)
+        } catch (e: ActivityNotFoundException) {
+            photo = null
+            activity.toast(R.string.error_steam)
+        }
+    }
+
     fun chosen(code: Int, result: Int, data: Intent?) {
+        if (code == PHOTO) {
+            val picked = data?.data.takeIf { result == Activity.RESULT_OK }
+            picked?.let { photo?.invoke(it) }
+            photo = null
+        }
         if (code != FILE) return
         file?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data))
         file = null
@@ -77,5 +95,6 @@ class WebAsks(private val activity: Activity, private val heard: () -> Unit) {
     private companion object {
         const val FILE = 41
         const val MICROPHONE = 42
+        const val PHOTO = 43
     }
 }

@@ -14,13 +14,14 @@
     <string name="password">パスワード</string>
     <string name="sign_in">サインイン</string>
     <string name="back_to_qr">QR コードに戻る</string>
+    <string name="password_promise">Deviant は Valve のアプリではありません。パスワードは暗号化されて Steam にのみ送られ、保存されません。ログアウトするまで、端末にはアカウント名と Steam のログインキーが残ります。</string>
     <string name="guard_approve">Steam アプリでこのサインインを承認し、ここに戻ってください。</string>
     <string name="guard_approve_or_code">Steam アプリで承認するか、Steam ガードコードを入力してください。</string>
     <string name="guard_code">アプリまたはメールの Steam ガードコードを入力してください。</string>
     <string name="guard_code_hint">Steam ガードコード</string>
     <string name="confirm">確認</string>
     <string name="sign_out">サインアウト</string>
-    <string name="sign_out_question">このスマホで Steam からサインアウトしますか？</string>
+    <string name="sign_out_question">この端末で Steam からサインアウトしますか？ダウンロード済みのゲームは残ります。</string>
     <string name="error_password">アカウント名またはパスワードが違います。</string>
     <string name="error_code">コードが無効です。現在のコードを試してください。</string>
     <string name="error_rate_limit">試行回数が多すぎます。しばらく待ってからやり直してください。</string>
@@ -35,19 +36,36 @@
     <string name="tab_settings">設定</string>
     <string name="settings_app">アプリ</string>
     <string name="settings_phone">このスマホ</string>
-    <string name="settings_games">ゲーム</string>
+    <string name="settings_diagnostics">診断</string>
     <string name="signed_in">Steam にサインイン済み</string>
     <string name="language">言語</string>
     <string name="language_phone">スマホと同じ</string>
     <string name="version_label">バージョン</string>
     <string name="free_space">ゲーム用の保存容量</string>
     <string name="phone_ready">ゲームに必要なものが揃っています</string>
+    <string name="phone_strong">高性能な端末：重いゲームも動く見込みがあります</string>
+    <string name="phone_medium">標準的な端末：古めの軽いゲームが向いています</string>
+    <string name="phone_light">控えめな端末：軽いゲームや古いゲーム向けです</string>
     <string name="phone_needs_arm64">ゲームには 64 ビット ARM のスマホが必要です</string>
     <string name="phone_other_graphics">実験的：このチップ自身のグラフィックドライバーを使います。Snapdragon ほど検証されていません</string>
     <string name="steam_client">Windows版Steamを開く</string>
     <string name="steam_client_note">通常は不要です。Steamが必要なゲームは自分で起動します</string>
     <string name="windows_test">ゲームが起動するか確認</string>
     <string name="windows_test_note">短いテストです。約80MBをダウンロードし500MBを使います</string>
+    <string name="report_problem">問題を報告</string>
+    <string name="send_report">レポートを送信</string>
+    <string name="report_intro">メッセージと、端末・ゲーム・ログに関するレポートが Deviant の開発者に送られます。閲覧できるのは開発者だけです。アカウントは不要です。</string>
+    <string name="report_share_intro">メッセージを入力し、レポートと一緒に送る先を選んでください。</string>
+    <string name="report_message_hint">何が起きましたか？（任意）</string>
+    <string name="report_show">レポートの内容</string>
+    <string name="report_send">送信</string>
+    <string name="report_share">別の方法で送る</string>
+    <string name="report_sent">レポートを送信しました。番号は %1$d です。ありがとうございます。</string>
+    <string name="report_failed">送信できませんでした。インターネット接続を確認するか、別の方法で送ってください。</string>
+    <string name="windows_test_question">テストはまず %1$s をダウンロードし、約 500 MB の容量を使います。</string>
+    <string name="windows_test_running">確認中…</string>
+    <string name="windows_test_ok">すべて正常です</string>
+    <string name="windows_test_failed">問題があります</string>
     <string name="copy_report">レポートをコピー</string>
     <string name="copied">コピーしました</string>
     <string name="screenshot">スクリーンショット</string>
@@ -72,6 +90,31 @@
     <string name="stat_play_time">プレイ時間</string>
     <string name="stat_last_played">最後のプレイ</string>
     <string name="never">なし</string>
+    <string name="achievements">実績</string>
+    <string name="achievements_count">%1$d / %2$d</string>
+    <string name="achievements_none">このゲームには Steam 実績がありません。</string>
+    <string name="achievements_loading">Steam に問い合わせ中…</string>
+    <string name="achievements_offline">Steam から実績を取得できませんでした。ネットワークを確認してください。</string>
+    <string name="achievement_hidden">非公開の実績</string>
+    <string name="achievement_done">解除済み</string>
+    <string name="achievement_got">解除日: %1$s</string>
+    <string name="cloud_sent">クラウドに保存済み · %1$s</string>
+    <string name="cloud_waiting">まだクラウドにないセーブがあります</string>
+    <string name="saves_differ">セーブが食い違っています: 残す方を選択</string>
+    <string name="saves_question">この端末と Steam クラウドのセーブがどちらも変更されています。どちらを残しますか？もう一方は取り置かれ、元に戻せます。\n\nこの端末: %1$s\nクラウド: %2$s</string>
+    <string name="saves_phone">端末を残す</string>
+    <string name="saves_cloud">クラウドを残す</string>
+    <string name="saves_later">後で決める</string>
+    <string name="saves_applying">セーブを切り替えています…</string>
+    <string name="saves_pending">Steam に接続でき次第、選択が反映されます</string>
+    <string name="saves_not_moved">セーブを切り替えられませんでした。実行中のゲームを終了して、もう一度お試しください。</string>
+    <string name="saves_not_fetched">クラウドからセーブを取得できませんでした。ネットワークを確認して、ゲームを起動し直してください。</string>
+    <string name="saves_previous">以前のセーブに戻す</string>
+    <string name="saves_previous_note">取り置き: %1$s</string>
+    <string name="saves_previous_question">%1$s に取り置いたセーブに戻しますか？現在のセーブは代わりに取り置かれます。</string>
+    <string name="saves_previous_do">戻す</string>
+    <string name="saves_channel">クラウドセーブ</string>
+    <string name="saves_notice">セーブがクラウドと異なります。残す方を選んでください。</string>
     <string name="hours_short">%1$d 時間</string>
     <string name="minutes_short">%1$d 分</string>
     <string name="play">プレイ</string>
@@ -81,25 +124,55 @@
     <string name="delete">削除</string>
     <string name="delete_game">このスマホから削除</string>
     <string name="delete_game_question">%1$s のダウンロード済みファイルを削除しますか？</string>
+    <string name="delete_frees">%1$s 空きます。</string>
+    <string name="delete_keeps">セーブなどゲームが作ったファイル（%1$s）は端末に残り、再ダウンロードすると戻ります。</string>
+    <string name="delete_all">すべて削除</string>
     <string name="metered_question">従量制の接続です。ゲームは数 GB 以上になることがよくあります。それでもダウンロードしますか？</string>
+    <string name="metered_question_size">従量制の接続です。%1$s ダウンロードします。続けますか？</string>
+    <string name="wifi_gone">Wi-Fi が切れました。%1$s をモバイルデータでダウンロードしますか？</string>
+    <string name="wifi_gone_size">Wi-Fi が切れました。%1$s をモバイルデータでダウンロードしますか？残り %2$s です。</string>
+    <string name="notify_question">ダウンロードの完了や失敗を Deviant がお知らせします。Android が通知の許可を求めます。</string>
+    <string name="notify_allow">続ける</string>
     <string name="downloads">ダウンロード</string>
+    <string name="downloading">ダウンロード中</string>
     <string name="download_preparing">Steam にファイル一覧を問い合わせ中…</string>
+    <string name="size_checking">サイズを確認中…</string>
+    <string name="size_note">使用量 %1$s · 空き %2$s</string>
+    <string name="warn_room">空き容量が足りません。</string>
     <string name="download_progress">%1$s / %2$s</string>
+    <string name="time_left">残り %1$s</string>
     <string name="percent">%1$d%%</string>
     <string name="download_paused">一時停止中</string>
+    <string name="download_waiting">Wi-Fi を待っています</string>
+    <string name="use_mobile_data">モバイルデータを使う</string>
     <string name="download_done">ダウンロード済み</string>
-    <string name="download_busy">%1$s をダウンロード中です。別のゲームを始めるには一時停止してください。</string>
+    <string name="download_ready">ゲームをダウンロードしました</string>
+    <string name="download_finished">完了したダウンロード</string>
+    <string name="download_held">プレイ中はダウンロードを一時停止します。終了後に再開します。</string>
+    <string name="download_held_name">%1$s：プレイ中はダウンロードを一時停止します</string>
+    <string name="download_during_games">プレイ中もダウンロードする</string>
+    <string name="download_busy">%1$s をダウンロード中です。</string>
+    <string name="queue_add">順番待ちに追加</string>
+    <string name="queue_remove">順番待ちから外す</string>
+    <string name="queued">順番待ち中</string>
+    <string name="queue_more">順番待ち：%1$d</string>
     <string name="error_space">空き容量が足りません。%1$s を空けてやり直してください。</string>
     <string name="error_not_available">Steam はこのアカウントにこのゲームの Windows 版を提供していません。</string>
     <string name="error_download">ダウンロードに失敗しました。やり直してください。</string>
     <string name="error_web_session">保存したサインインを Steam が受け付けなくなりました。設定でサインアウトし、もう一度サインインしてください。</string>
-    <string name="anti_cheat_warning">%1$s は %2$s で保護されています。普通の PC と違うものを探す仕組みで、スマホはそれに当たります。ゲームが起動しないことがあり、オンラインで遊ぶと Steam アカウントがそのゲームから追放されるおそれがあります。</string>
+    <string name="session_refused">保存されたログインは Steam で使えなくなりました。</string>
+    <string name="sign_in_again">もう一度ログイン</string>
+    <string name="anti_cheat_warning">オンラインで遊ぶと Steam アカウントが %1$s から追放されるおそれがあります。このゲームは %2$s で保護されていて、スマホを改変された PC とみなし、起動しないことがあります。</string>
+    <string name="warn_memory">PC では %1$d GB のメモリが必要です。この端末は %2$d GB で、一部は Android が使います。ゲームが落ちることがあります。</string>
+    <string name="warn_direct3d12">Direct3D 12 を使います。この種のゲームはスマホで起動しないことがよくあります。</string>
     <string name="play_anyway">それでもプレイ</string>
     <string name="launch_settings">起動設定</string>
     <string name="group_picture">画面</string>
     <string name="group_controls">操作</string>
-    <string name="group_speed">速度と安定性</string>
+    <string name="group_speed">パフォーマンス</string>
     <string name="group_start">ゲームの起動（上級者向け）</string>
+    <string name="group_compat">互換性</string>
+    <string name="compat_warning">ゲームが動かない場合のみ変更してください</string>
     <string name="option_screen">解像度</string>
     <string name="option_screen_note">低いほど速く動きます</string>
     <string name="option_frame_limit">FPS上限</string>
@@ -130,12 +203,23 @@
     <string name="option_fast_sync_note">固まる場合はオフ</string>
     <string name="option_program">実行ファイル</string>
     <string name="option_arguments">起動オプション</string>
-    <string name="option_steam">ゲームと一緒にSteamを起動</string>
-    <string name="option_steam_note">Steam未起動と表示される場合にオン</string>
+    <string name="option_steam">ゲーム内の Steam 機能</string>
+    <string name="option_steam_note">実績、クラウド、オンラインプレイ</string>
     <string name="reset">リセット</string>
     <string name="option_reset">初期設定に戻す</string>
     <string name="option_reset_question">このゲームの起動設定をすべて初期設定に戻しますか？</string>
+    <string name="advanced">詳細設定</string>
+    <string name="advanced_note">その他すべて：画質、操作、互換性、起動</string>
+    <string name="auto_is">自動（%1$s）</string>
+    <string name="switched_off">エラーの後、別の方式が使われています</string>
+    <string name="restore">元に戻す</string>
+    <string name="valve_client">Steam クライアント</string>
+    <string name="arguments_hint">例：-windowed -novid</string>
     <string name="option_update">新しいバージョンを確認</string>
+    <string name="update_checking">確認中…</string>
+    <string name="update_none">アップデートはありません。</string>
+    <string name="update_repair">ファイルを確認</string>
+    <string name="update_size">アップデート：%1$s</string>
     <string name="automatic">自動</string>
     <string name="none">なし</string>
     <string name="on">オン</string>
@@ -159,15 +243,25 @@
     <string name="plays_elsewhere">このアカウントは別の端末でプレイ中です。先にそちらのゲームを終了してください。</string>
     <string name="closing">ゲームを終了しています…</string>
     <string name="no_program">このゲームに Windows プログラムが見つかりません。起動設定で選んでください。</string>
-    <string name="ended_early">何も表示しないまま Windows が停止しました（コード %1$d）。</string>
+    <string name="ended_early">何も表示しないままゲームが終了しました。もう一度起動し、繰り返す場合は起動設定を変えるかレポートを送信してください。</string>
+    <string name="failed_space">スマホの空き容量が足りません。数 GB 空けてから起動し直してください。</string>
+    <string name="failed_network">サーバーに接続できません。インターネット接続を確認して起動し直してください。</string>
+    <string name="failed_other">起動の準備ができませんでした。もう一度起動し、繰り返す場合はレポートを送信してください。</string>
     <string name="game_failed">ゲームを起動できませんでした</string>
     <string name="details">詳細を表示</string>
+    <string name="hide_details">詳細を隠す</string>
     <string name="close">閉じる</string>
-    <string name="closed_early">%1$s が終了しました。勝手に終了した場合は、レポートをコピーして原因を調べてください。</string>
+    <string name="closed_early">%1$s が終了しました。勝手に終了した場合は、レポートを送信してください。</string>
+    <string name="play_again">もう一度起動</string>
     <string name="game_menu">ゲームメニュー</string>
     <string name="resume_game">ゲームに戻る</string>
+    <string name="game_chat">フレンドとチャット</string>
+    <string name="game_guides">ガイド</string>
+    <string name="game_minimise">ゲームを最小化</string>
+    <string name="game_return">%1$s · ゲームに戻る</string>
     <string name="keyboard">キーボード</string>
     <string name="quit_game">ゲームを終了</string>
+    <string name="quit_question">ゲームを終了しますか？保存していない進行状況は失われます。</string>
     <string-array name="texture_sizes">
         <item>自動</item>
         <item>高</item>
@@ -192,7 +286,7 @@
         <item>800×600</item>
     </string-array>
     <string-array name="frame_limits">
-        <item>制限なし</item>
+        <item>ゲームに合わせる</item>
         <item>画面に合わせる</item>
         <item>60</item>
         <item>30</item>
@@ -242,9 +336,14 @@
     <string name="version_note">タップして更新を確認</string>
     <string name="checking_updates">更新を確認中…</string>
     <string name="up_to_date">最新版です</string>
-    <string name="update_ready">更新を取得しました。「アプリを更新」をタップ</string>
+    <string name="update_facts">バージョン %1$s\nダウンロードサイズ：%2$s</string>
+    <string name="update_new">新機能</string>
+    <string name="install">インストール</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="install_permission">Deviant からアップデートをインストールするには、Android で許可が必要です。次の画面で許可し、戻ってからもう一度更新ボタンをタップしてください。</string>
     <string name="phone_details">お使いのスマホ</string>
-    <string name="free_space_note">ダウンロードしたゲーム用（メモリではありません）。タップして整理</string>
+    <string name="free_space_note">ゲームごとの使用容量を表示</string>
+    <string name="storage_android">Android のストレージ</string>
     <string name="free_of">空き %1$s / %2$s</string>
     <string name="phone_facts">機種：%1$s\nプロセッサ：%2$s\nメモリ（プレイ中に使用）：%3$s\nAndroid：%4$s\n\n%5$s</string>
     <string name="group_preset">かんたん設定</string>
@@ -279,7 +378,7 @@
         <item>古いゲーム向け</item>
     </string-array>
     <string-array name="frame_limit_notes">
-        <item>ゲーム任せ</item>
+        <item>フレームレートはゲームが決めます</item>
         <item>画面が表示できる分だけ</item>
         <item>滑らか</item>
         <item>最も省電力</item>
@@ -316,6 +415,16 @@
     <string name="steam_community">コミュニティ</string>
     <string name="steam_chat">チャット</string>
     <string name="steam_search_hint">ストアを検索</string>
+    <string name="steam_catalogue">すべてのゲーム</string>
+    <string name="steam_show_all">すべて表示</string>
+    <string name="steam_price">価格</string>
+    <string name="steam_on_sale">セール中</string>
+    <string name="steam_genre_any">すべてのジャンル</string>
+    <string name="steam_more_results">もっと見る</string>
+    <string name="steam_recent">最近の検索</string>
+    <string name="steam_clear">消去</string>
+    <string name="steam_sort">並び順</string>
+    <string name="steam_needs_pc">これにはパソコンのSteamクライアントが必要です</string>
     <string name="steam_cart">カート</string>
     <string name="steam_more">その他</string>
     <string name="steam_notifications">通知</string>
@@ -325,16 +434,43 @@
     <string name="steam_account">アカウント</string>
     <string name="store_free">無料</string>
     <string name="store_buy">Steam のサイトで購入</string>
+    <string name="store_device">ゲームではなくデバイス</string>
+    <string name="cart_add">カートに入れる</string>
+    <string name="cart_open">カート内 · 開く</string>
+    <string name="cart_failed">追加できませんでした。ストアページで追加してください。</string>
     <string name="wish_add">ウィッシュリストに追加</string>
     <string name="wish_remove">ウィッシュリストから削除</string>
+    <string name="wish_order">自分の順</string>
+    <string name="wish_cheap">価格の安い順</string>
+    <string name="wish_dear">価格の高い順</string>
+    <string name="wish_remove_question">%1$sをウィッシュリストから削除しますか？</string>
     <string name="in_library">ライブラリにあります</string>
+    <string name="product_downloading">ダウンロード中…</string>
+    <string name="fit_yes">動きます</string>
+    <string name="fit_slow">重くなる可能性</string>
+    <string name="fit_no">動きません</string>
+    <string name="fit_unknown">未確認</string>
+    <string name="fit_ran">このスマホで動いたことがあります。</string>
+    <string name="fit_never">このスマホではまだ起動していません。</string>
+    <string name="fit_windows">Windows版がありません。ここで動くのはWindows版だけです。</string>
+    <string name="fit_vr">VRヘッドセットが必要です。</string>
+    <string name="fit_memory">メモリ%1$d GBが必要です。このスマホは%2$d GBです。</string>
+    <string name="fit_twelve">Direct3D 12が必要ですが、このGPUでは対応できない可能性があります。</string>
+    <string name="fit_weak_graphics">Direct3D %1$dが必要で、このGPUには重いです。</string>
+    <string name="fit_guard">%1$sで保護されています。起動しない場合があり、オンラインで遊ぶとアカウントがBANされる恐れがあります。</string>
     <string name="game_about">このゲームについて</string>
     <string name="game_developer">開発元</string>
     <string name="game_publisher">パブリッシャー</string>
     <string name="game_released">リリース日</string>
     <string name="game_genres">ジャンル</string>
     <string name="game_requirements">システム要件</string>
-    <string name="game_full_page">Steam の全ページ</string>
+    <string name="game_languages">対応言語</string>
+    <string name="game_reviews">レビュー</string>
+    <string name="game_all_reviews">すべてのレビュー</string>
+    <string name="review_up">おすすめ</string>
+    <string name="review_down">おすすめしない</string>
+    <string name="video_failed">動画を再生できませんでした</string>
+    <string name="game_full_page">サイトで開く</string>
     <string name="game_discuss">ディスカッションとガイド</string>
     <string name="search_none">見つかりませんでした</string>
     <string name="wishlist_empty">ウィッシュリストは空です</string>
@@ -346,14 +482,80 @@
     <string name="chat_offline">オフライン</string>
     <string name="chat_playing">プレイ中: %1$s</string>
     <string name="chat_no_messages">メッセージはまだありません</string>
-    <string name="chat_not_sent">メッセージを送信できませんでした</string>
+    <string name="chat_search">検索</string>
+    <string name="chat_not_found">見つかりません</string>
+    <string name="chat_section_playing">プレイ中</string>
+    <string name="chat_section_groups">グループチャット</string>
+    <string name="chat_invisible">非表示</string>
+    <string name="chat_status">ステータス</string>
+    <string name="chat_notify">メッセージの通知</string>
+    <string name="chat_notify_note">接続を保つため、バッテリーを少し多く使います</string>
+    <string name="chat_popups">ゲーム上にメッセージを表示</string>
+    <string name="chat_voice_input">音声入力</string>
+    <string name="chat_listening">聞き取り中…</string>
+    <string name="chat_no_speech">音声入力に失敗しました</string>
+    <string-array name="chat_quick">
+        <item>はい</item>
+        <item>いいえ</item>
+        <item>OK</item>
+        <item>ゲーム中、後で</item>
+        <item>ちょっと待って</item>
+        <item>遊ぼう？</item>
+    </string-array>
+    <string name="chat_waiting">メッセージを待っています</string>
+    <string name="chat_channel">メッセージ</string>
+    <string name="chat_reply">返信</string>
+    <string name="chat_you">自分</string>
+    <string name="chat_mute">ミュート</string>
+    <string name="chat_unmute">ミュート解除</string>
+    <string name="chat_remove">フレンドから削除</string>
+    <string name="chat_remove_ask">%1$s をフレンドから削除しますか？</string>
+    <string name="chat_copied">コピーしました</string>
+    <string name="chat_sending">送信中…</string>
+    <string name="chat_retry">送信できませんでした。タップして再試行</string>
+    <string name="chat_typing">%1$s が入力中…</string>
+    <string name="chat_today">今日</string>
+    <string name="chat_yesterday">昨日</string>
+    <string name="chat_join">参加</string>
+    <string name="chat_join_ask">%1$s のゲームに参加しますか？</string>
+    <string name="chat_invite">招待</string>
+    <string name="chat_invite_play">ゲームに招待</string>
+    <string name="chat_invited">招待を送りました</string>
+    <string name="chat_invitation">ゲームへの招待</string>
+    <string name="chat_invitation_to">%1$s への招待</string>
+    <string name="chat_which_game">どのゲームですか？</string>
+    <string name="chat_no_game">まだプレイしたゲームがありません</string>
+    <string name="chat_lets_play">%1$s を一緒に遊びませんか？ %2$s</string>
+    <string name="chat_photo">写真</string>
+    <string name="chat_sticker">ステッカー</string>
+    <string name="chat_no_stickers">ステッカーがありません</string>
+    <string name="chat_save">保存</string>
+    <string name="chat_saved">画像に保存しました</string>
+    <string name="chat_not_saved">保存できませんでした</string>
+    <string name="chat_game_running">先に実行中のゲームを終了してください</string>
     <string name="steam_friends">フレンド</string>
     <string name="steam_mine">マイページ</string>
     <string name="steam_voice">ボイスチャットとグループ</string>
     <string name="steam_voice_on">ボイスチャット中</string>
-    <string name="steam_voice_leave">退出</string>
     <string name="steam_no_microphone">マイクを許可しないと通話できません</string>
     <string name="steam_call">通話</string>
+    <string name="call_incoming">%1$sさんから着信</string>
+    <string name="call_accept">応答</string>
+    <string name="call_decline">拒否</string>
+    <string name="call_ask">%1$sさんに通話しますか？</string>
+    <string name="call_calling">呼び出し中…</string>
+    <string name="call_failed">通話を開始できませんでした</string>
+    <string name="call_mic">マイク</string>
+    <string name="call_mic_off">マイクオフ</string>
+    <string name="call_mute">マイクを切る</string>
+    <string name="call_unmute">マイクを入れる</string>
+    <string name="call_speaker">スピーカー</string>
+    <string name="call_speaker_off">スピーカーを切る</string>
+    <string name="call_end">終了</string>
+    <string name="call_voice_volume">フレンドの声</string>
+    <string name="call_game_volume">ゲーム</string>
+    <string name="call_page">Steamのページ</string>
+    <string name="call_channel">通話</string>
     <string name="steam_pictures">画像とステッカー</string>
     <string name="steam_add_friend">フレンドを追加</string>
     <string name="steam_requests">フレンド申請</string>
@@ -378,6 +580,12 @@
     <string name="steam_preferences">ストア設定</string>
     <string name="steam_family">Steamファミリー</string>
     <string name="steam_support">Steamサポート</string>
+    <string name="web_leave">アプリの外で開きますか？\n%1$s</string>
+    <string name="web_open">開く</string>
+    <string name="web_no_app">このスマホには開けるアプリがありません</string>
+    <string name="web_download">%1$sをダウンロードしますか？</string>
+    <string name="web_downloaded">ダウンロードに保存しました: %1$s</string>
+    <string name="web_download_failed">ファイルをダウンロードできませんでした</string>
     <string name="steam_voice_title">ボイスチャット</string>
     <string name="done">完了</string>
     <string name="edit_controls">ボタンの編集</string>
@@ -387,6 +595,9 @@
     <string name="pad_button">割り当て</string>
     <string name="pad_add">追加</string>
     <string name="pad_layouts_title">レイアウト</string>
+    <string name="pad_replace">置き換える</string>
+    <string name="pad_replace_question">今のレイアウトを用意されたものに置き換えますか？ボタンが変わります。</string>
+    <string name="pad_undo">変更を元に戻す</string>
     <string-array name="pad_layouts">
         <item>標準</item>
         <item>大きいボタン</item>
@@ -425,7 +636,6 @@
         <item>▼</item>
     </string-array>
     <string name="key_space">スペース</string>
-    <string name="control_settings">操作設定</string>
     <string name="stick_speed">スティック感度</string>
     <string name="stick_speed_note">高いほど小さな動きで反応</string>
     <string name="camera_speed">カメラ速度</string>
@@ -450,5 +660,8 @@
     <string name="controller_buttons_note">接続したコントローラーのボタンを入れ替え</string>
     <string name="usual">標準</string>
     <string name="step_return">ゲームに戻っています…</string>
+    <string name="step_of">ステップ %1$d／%2$d</string>
+    <string name="cancel_start">起動を中止</string>
+    <string name="cancel_start_question">ゲームの起動を中止しますか？</string>
     <string name="update_downloading">アップデートをダウンロードしています…</string>
 </resources>

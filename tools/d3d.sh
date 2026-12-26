@@ -32,7 +32,7 @@ headers SPIRV-Headers "$SPIRV_HEADERS"
 export PATH="$work/$TOOLCHAIN/bin:$PATH"
 
 warnings=(-Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-non-virtual-dtor -Wno-delete-non-abstract-non-virtual-dtor)
-common=(-std=c++20 -O2 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -fno-math-errno
+common=(-std=c++20 -O3 -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections -fno-math-errno
   -DUNICODE -D_WIN32_WINNT=0x0A00 "${warnings[@]}" -isystem "$work/Vulkan-Headers/include" -isystem "$work/SPIRV-Headers/include")
 
 build() {

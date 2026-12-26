@@ -1,6 +1,7 @@
 package app.gamedeck.play
 
 import android.content.Context
+import app.gamedeck.Phone
 import org.json.JSONObject
 import java.io.File
 
@@ -51,8 +52,8 @@ enum class Controls { GAMEPAD, KEYS, HIDDEN }
 
 enum class Touch { DIRECT, TRACKPAD }
 
-/** How fast the camera and the mouse may be made, in percent of the usual. */
-val SPEEDS = listOf(50, 75, 100, 125, 150, 200, 300)
+/** The lines of the picture that [Screen.AUTO] stands for: older graphics chips draw fewer points in time. */
+fun autoLines(context: Context) = if (Phone.olderTranslator(context)) 540 else 720
 
 /**
  * How one game is run. A file per game rather than shared preferences, because the game has a

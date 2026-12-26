@@ -14,13 +14,14 @@
     <string name="password">Пароль</string>
     <string name="sign_in">Увійти</string>
     <string name="back_to_qr">Назад до QR-коду</string>
+    <string name="password_promise">Deviant — не застосунок Valve. Пароль шифрується, надсилається лише в Steam і не зберігається. На телефоні лишаються назва акаунта та ключ входу від Steam, доки ви не вийдете.</string>
     <string name="guard_approve">Підтвердь вхід у застосунку Steam і повернися сюди.</string>
     <string name="guard_approve_or_code">Підтвердь у застосунку Steam або введи код Steam Guard.</string>
     <string name="guard_code">Введи код Steam Guard із застосунку або листа.</string>
     <string name="guard_code_hint">Код Steam Guard</string>
     <string name="confirm">Підтвердити</string>
     <string name="sign_out">Вийти</string>
-    <string name="sign_out_question">Вийти зі Steam на цьому телефоні?</string>
+    <string name="sign_out_question">Вийти зі Steam на цьому телефоні? Завантажені ігри залишаться.</string>
     <string name="error_password">Неправильна назва акаунта або пароль.</string>
     <string name="error_code">Код не підійшов. Спробуй поточний.</string>
     <string name="error_rate_limit">Забагато спроб. Зачекай трохи та спробуй знову.</string>
@@ -35,19 +36,36 @@
     <string name="tab_settings">Налаштування</string>
     <string name="settings_app">Застосунок</string>
     <string name="settings_phone">Цей телефон</string>
-    <string name="settings_games">Ігри</string>
+    <string name="settings_diagnostics">Діагностика</string>
     <string name="signed_in">Вхід у Steam виконано</string>
     <string name="language">Мова</string>
     <string name="language_phone">Як на телефоні</string>
     <string name="version_label">Версія</string>
     <string name="free_space">Місце для ігор</string>
     <string name="phone_ready">Є все, що потрібно для ігор</string>
+    <string name="phone_strong">Потужний телефон: є добрі шанси навіть у вимогливих іграх</string>
+    <string name="phone_medium">Середній телефон: найкраще підуть старі й невибагливі ігри</string>
+    <string name="phone_light">Скромний телефон: підійдуть легкі та старі ігри</string>
     <string name="phone_needs_arm64">Для ігор потрібен 64-бітний телефон на ARM</string>
     <string name="phone_other_graphics">Експериментально: ігри працюють на графічному драйвері самого чипа, його перевірено менше, ніж Snapdragon</string>
     <string name="steam_client">Відкрити Steam для Windows</string>
     <string name="steam_client_note">Потрібно рідко: ігри, яким потрібен Steam, запускають його самі</string>
     <string name="windows_test">Перевірити, чи запустяться ігри</string>
     <string name="windows_test_note">Коротка перевірка. Завантажить близько 80 МБ і займе 500 МБ пам’яті</string>
+    <string name="report_problem">Повідомити про проблему</string>
+    <string name="send_report">Надіслати звіт</string>
+    <string name="report_intro">Ваше повідомлення та звіт про телефон, гру та її журнали отримають розробники Deviant. Їх бачать лише вони. Обліковий запис не потрібен.</string>
+    <string name="report_share_intro">Напишіть повідомлення й виберіть, куди надіслати його разом зі звітом.</string>
+    <string name="report_message_hint">Що сталося? (необовʼязково)</string>
+    <string name="report_show">Що у звіті</string>
+    <string name="report_send">Надіслати</string>
+    <string name="report_share">Надіслати інакше</string>
+    <string name="report_sent">Звіт надіслано, номер %1$d. Дякуємо!</string>
+    <string name="report_failed">Звіт не надіслано. Перевірте інтернет і повторіть або надішліть інакше.</string>
+    <string name="windows_test_question">Спершу тест завантажить %1$s, на диску він займе близько 500 МБ.</string>
+    <string name="windows_test_running">Перевіряємо…</string>
+    <string name="windows_test_ok">Усе працює</string>
+    <string name="windows_test_failed">Є проблема</string>
     <string name="copy_report">Скопіювати звіт</string>
     <string name="copied">Скопійовано</string>
     <string name="screenshot">Знімок екрана</string>
@@ -72,6 +90,31 @@
     <string name="stat_play_time">Час у грі</string>
     <string name="stat_last_played">Останній запуск</string>
     <string name="never">Ніколи</string>
+    <string name="achievements">Досягнення</string>
+    <string name="achievements_count">%1$d з %2$d</string>
+    <string name="achievements_none">У цій грі немає досягнень Steam.</string>
+    <string name="achievements_loading">Запитуємо в Steam…</string>
+    <string name="achievements_offline">Не вдалося отримати досягнення зі Steam. Перевірте мережу.</string>
+    <string name="achievement_hidden">Приховане досягнення</string>
+    <string name="achievement_done">Отримано</string>
+    <string name="achievement_got">Отримано %1$s</string>
+    <string name="cloud_sent">Збережено в хмарі · %1$s</string>
+    <string name="cloud_waiting">Ще не всі збереження в хмарі</string>
+    <string name="saves_differ">Збереження розійшлися: виберіть, які залишити</string>
+    <string name="saves_question">Збереження і на телефоні, і в хмарі Steam змінилися. Які залишити? Інші буде відкладено, їх можна повернути.\n\nНа телефоні: %1$s\nУ хмарі: %2$s</string>
+    <string name="saves_phone">З телефона</string>
+    <string name="saves_cloud">З хмари</string>
+    <string name="saves_later">Вирішити пізніше</string>
+    <string name="saves_applying">Змінюємо збереження…</string>
+    <string name="saves_pending">Ваш вибір застосується, коли Steam буде доступний</string>
+    <string name="saves_not_moved">Не вдалося змінити збереження. Закрийте запущену гру й спробуйте ще раз.</string>
+    <string name="saves_not_fetched">Не вдалося отримати збереження з хмари. Перевірте мережу й запустіть гру знову.</string>
+    <string name="saves_previous">Повернути попередні збереження</string>
+    <string name="saves_previous_note">Відкладено %1$s</string>
+    <string name="saves_previous_question">Повернути збереження, відкладені %1$s? Теперішні буде відкладено замість них.</string>
+    <string name="saves_previous_do">Повернути</string>
+    <string name="saves_channel">Хмарні збереження</string>
+    <string name="saves_notice">Збереження відрізняються від хмарних. Виберіть, які залишити.</string>
     <string name="hours_short">%1$d год</string>
     <string name="minutes_short">%1$d хв</string>
     <string name="play">Грати</string>
@@ -81,25 +124,55 @@
     <string name="delete">Видалити</string>
     <string name="delete_game">Видалити з телефону</string>
     <string name="delete_game_question">Видалити завантажені файли гри %1$s?</string>
+    <string name="delete_frees">Звільниться %1$s.</string>
+    <string name="delete_keeps">Збереження та інші файли, створені грою (%1$s), залишаться на телефоні й повернуться після повторного завантаження.</string>
+    <string name="delete_all">Видалити все</string>
     <string name="metered_question">Це платне або обмежене з’єднання. Ігри часто займають багато гігабайтів. Усе одно завантажити?</string>
+    <string name="metered_question_size">Це лімітна мережа. Буде завантажено %1$s. Завантажити?</string>
+    <string name="wifi_gone">Wi-Fi зник. Качати %1$s мобільною мережею?</string>
+    <string name="wifi_gone_size">Wi-Fi зник. Качати %1$s мобільною мережею? Залишилося %2$s.</string>
+    <string name="notify_question">Deviant може повідомити, коли гру завантажено або завантаження не вдалося. Android запитає дозвіл на сповіщення.</string>
+    <string name="notify_allow">Продовжити</string>
     <string name="downloads">Завантаження</string>
+    <string name="downloading">Завантажується</string>
     <string name="download_preparing">Запитуємо в Steam список файлів…</string>
+    <string name="size_checking">Дізнаємося розмір…</string>
+    <string name="size_note">Займе %1$s · вільно %2$s</string>
+    <string name="warn_room">Вільного місця не вистачає.</string>
     <string name="download_progress">%1$s з %2$s</string>
+    <string name="time_left">залишилося %1$s</string>
     <string name="percent">%1$d %%</string>
     <string name="download_paused">На паузі</string>
-    <string name="download_done">Завантажено</string>
-    <string name="download_busy">Завантажується %1$s. Постав її на паузу, щоб почати іншу.</string>
+    <string name="download_waiting">Чекаємо на Wi-Fi</string>
+    <string name="use_mobile_data">Мобільною мережею</string>
+    <string name="download_done">Завантажена</string>
+    <string name="download_ready">Гру завантажено</string>
+    <string name="download_finished">Завершені завантаження</string>
+    <string name="download_held">Завантаження на паузі, поки ви граєте. Потім продовжиться.</string>
+    <string name="download_held_name">%1$s: завантаження на паузі, поки ви граєте</string>
+    <string name="download_during_games">Однаково качати під час гри</string>
+    <string name="download_busy">Зараз завантажується %1$s.</string>
+    <string name="queue_add">У чергу</string>
+    <string name="queue_remove">Прибрати з черги</string>
+    <string name="queued">У черзі</string>
+    <string name="queue_more">У черзі: %1$d</string>
     <string name="error_space">Бракує місця. Звільни %1$s і спробуй знову.</string>
     <string name="error_not_available">Steam не дає цьому акаунту версію гри для Windows.</string>
     <string name="error_download">Не вдалося завантажити. Спробуй ще раз.</string>
     <string name="error_web_session">Steam більше не приймає збережений вхід. Вийди в налаштуваннях і увійди знову.</string>
-    <string name="anti_cheat_warning">Гру %1$s захищає %2$s. Він шукає все, що не схоже на звичайний ПК, а телефон саме такий. Гра може не запуститися, а за гру в мережі акаунт Steam можуть у ній заблокувати.</string>
+    <string name="session_refused">Steam більше не приймає збережений вхід.</string>
+    <string name="sign_in_again">Увійти знову</string>
+    <string name="anti_cheat_warning">За гру в мережі акаунт Steam можуть заблокувати в %1$s. Гру захищає %2$s: він може вважати телефон підміною ПК, і гра може не запуститися.</string>
+    <string name="warn_memory">На ПК грі потрібно %1$d ГБ пам’яті. У телефоні %2$d ГБ, і частину займає Android. Гра може закритися.</string>
+    <string name="warn_direct3d12">Використовує Direct3D 12. Такі ігри на телефоні часто не запускаються.</string>
     <string name="play_anyway">Усе одно грати</string>
     <string name="launch_settings">Налаштування запуску</string>
     <string name="group_picture">Зображення</string>
     <string name="group_controls">Керування</string>
-    <string name="group_speed">Швидкість і стабільність</string>
+    <string name="group_speed">Швидкодія</string>
     <string name="group_start">Запуск гри (для досвідчених)</string>
+    <string name="group_compat">Сумісність</string>
+    <string name="compat_warning">Змінюй, лише якщо гра не працює</string>
     <string name="option_screen">Роздільна здатність</string>
     <string name="option_screen_note">Що менш чітко, то швидше</string>
     <string name="option_frame_limit">Ліміт FPS</string>
@@ -130,12 +203,23 @@
     <string name="option_fast_sync_note">Вимкни, якщо гра зависає</string>
     <string name="option_program">Виконуваний файл</string>
     <string name="option_arguments">Аргументи запуску</string>
-    <string name="option_steam">Запускати Steam разом із грою</string>
-    <string name="option_steam_note">Увімкни, якщо гра пише, що Steam не запущено</string>
+    <string name="option_steam">Функції Steam у грі</string>
+    <string name="option_steam_note">Досягнення, хмара, гра в мережі</string>
     <string name="reset">Скинути</string>
     <string name="option_reset">Скинути налаштування</string>
     <string name="option_reset_question">Скинути всі налаштування запуску цієї гри?</string>
+    <string name="advanced">Додатково</string>
+    <string name="advanced_note">Усе інше: зображення, керування, сумісність, запуск</string>
+    <string name="auto_is">Авто (%1$s)</string>
+    <string name="switched_off">Після збою увімкнено інший варіант</string>
+    <string name="restore">Повернути</string>
+    <string name="valve_client">клієнт Steam</string>
+    <string name="arguments_hint">Наприклад: -windowed -novid</string>
     <string name="option_update">Перевірити нову версію</string>
+    <string name="update_checking">Перевіряємо…</string>
+    <string name="update_none">Оновлень немає.</string>
+    <string name="update_repair">Перевірити файли</string>
+    <string name="update_size">Оновлення %1$s</string>
     <string name="automatic">Автоматично</string>
     <string name="none">Немає</string>
     <string name="on">Увімкнено</string>
@@ -159,15 +243,25 @@
     <string name="plays_elsewhere">З вашого облікового запису зараз грають на іншому пристрої. Спершу закрийте гру там.</string>
     <string name="closing">Закриваємо гру…</string>
     <string name="no_program">У цій грі не знайдено програми для Windows. Вибери її в налаштуваннях запуску.</string>
-    <string name="ended_early">Windows зупинилася, нічого не показавши (код %1$d).</string>
+    <string name="ended_early">Гра закрилася, нічого не показавши. Запусти її знову; якщо повториться, зміни налаштування запуску або надішли звіт.</string>
+    <string name="failed_space">На телефоні бракує місця. Звільни кілька гігабайтів і запусти знову.</string>
+    <string name="failed_network">Немає зв’язку із сервером. Перевір інтернет і запусти знову.</string>
+    <string name="failed_other">Не вдалося підготувати запуск. Запусти гру знову; якщо повториться, надішли звіт.</string>
     <string name="game_failed">Гра не запустилася</string>
     <string name="details">Подробиці</string>
+    <string name="hide_details">Сховати подробиці</string>
     <string name="close">Закрити</string>
-    <string name="closed_early">Гра %1$s закрилася. Якщо вона закрилася сама, скопіюй звіт, щоб дізнатися чому.</string>
+    <string name="closed_early">Гра %1$s закрилася. Якщо вона закрилася сама, надішли звіт.</string>
+    <string name="play_again">Запустити знову</string>
     <string name="game_menu">Меню гри</string>
     <string name="resume_game">Повернутися до гри</string>
+    <string name="game_chat">Друзі та чат</string>
+    <string name="game_guides">Посібники</string>
+    <string name="game_minimise">Згорнути гру</string>
+    <string name="game_return">%1$s · Повернутися до гри</string>
     <string name="keyboard">Клавіатура</string>
     <string name="quit_game">Вийти з гри</string>
+    <string name="quit_question">Вийти з гри? Незбережений поступ буде втрачено.</string>
     <string-array name="texture_sizes">
         <item>Автоматично</item>
         <item>Висока</item>
@@ -192,7 +286,7 @@
         <item>800×600</item>
     </string-array>
     <string-array name="frame_limits">
-        <item>Без обмеження</item>
+        <item>Як у грі</item>
         <item>Як у екрана</item>
         <item>60</item>
         <item>30</item>
@@ -242,9 +336,14 @@
     <string name="version_note">Натисни, щоб перевірити оновлення</string>
     <string name="checking_updates">Перевіряємо оновлення…</string>
     <string name="up_to_date">У тебе остання версія</string>
-    <string name="update_ready">Оновлення завантажено. Натисни «Оновити застосунок»</string>
+    <string name="update_facts">Версія %1$s\nРозмір завантаження: %2$s</string>
+    <string name="update_new">Що нового</string>
+    <string name="install">Установити</string>
+    <string name="open_settings">Відкрити налаштування</string>
+    <string name="install_permission">Android потребує вашого дозволу на встановлення оновлень із Deviant. Увімкніть його на наступному екрані, поверніться та знову натисніть кнопку оновлення.</string>
     <string name="phone_details">Твій телефон</string>
-    <string name="free_space_note">Пам’ять для завантажених ігор (не оперативна). Натисни, щоб звільнити</string>
+    <string name="free_space_note">Скільки займає кожна гра</string>
+    <string name="storage_android">Пам’ять в Android</string>
     <string name="free_of">Вільно %1$s з %2$s</string>
     <string name="phone_facts">Модель: %1$s\nПроцесор: %2$s\nОперативна пам’ять (зайнята під час гри): %3$s\nAndroid: %4$s\n\n%5$s</string>
     <string name="group_preset">Швидке налаштування</string>
@@ -279,7 +378,7 @@
         <item>Для старих ігор</item>
     </string-array>
     <string-array name="frame_limit_notes">
-        <item>Вирішує гра</item>
+        <item>Гра сама задає частоту кадрів</item>
         <item>Скільки показує екран</item>
         <item>Плавно</item>
         <item>Найкраще береже батарею</item>
@@ -316,6 +415,16 @@
     <string name="steam_community">Спільнота</string>
     <string name="steam_chat">Чат</string>
     <string name="steam_search_hint">Пошук у крамниці</string>
+    <string name="steam_catalogue">Усі ігри</string>
+    <string name="steam_show_all">Показати всі</string>
+    <string name="steam_price">Ціна</string>
+    <string name="steam_on_sale">Зі знижкою</string>
+    <string name="steam_genre_any">Усі жанри</string>
+    <string name="steam_more_results">Показати ще</string>
+    <string name="steam_recent">Нещодавні запити</string>
+    <string name="steam_clear">Очистити</string>
+    <string name="steam_sort">Порядок</string>
+    <string name="steam_needs_pc">Для цього потрібна програма Steam на комп’ютері</string>
     <string name="steam_cart">Кошик</string>
     <string name="steam_more">Ще</string>
     <string name="steam_notifications">Сповіщення</string>
@@ -325,16 +434,43 @@
     <string name="steam_account">Обліковий запис</string>
     <string name="store_free">Безкоштовно</string>
     <string name="store_buy">Купити на сайті Steam</string>
+    <string name="store_device">Пристрій, не гра</string>
+    <string name="cart_add">У кошик</string>
+    <string name="cart_open">У кошику · Відкрити</string>
+    <string name="cart_failed">Не вдалося додати. Додайте на сторінці крамниці.</string>
     <string name="wish_add">До бажаного</string>
     <string name="wish_remove">Прибрати з бажаного</string>
+    <string name="wish_order">Мій порядок</string>
+    <string name="wish_cheap">Спочатку дешеві</string>
+    <string name="wish_dear">Спочатку дорогі</string>
+    <string name="wish_remove_question">Прибрати %1$s з бажаного?</string>
     <string name="in_library">У бібліотеці</string>
+    <string name="product_downloading">Завантажується…</string>
+    <string name="fit_yes">Піде</string>
+    <string name="fit_slow">Може гальмувати</string>
+    <string name="fit_no">Не запуститься</string>
+    <string name="fit_unknown">Не перевірено</string>
+    <string name="fit_ran">Уже йшла на цьому телефоні.</string>
+    <string name="fit_never">На цьому телефоні її ще не запускали.</string>
+    <string name="fit_windows">Немає версії для Windows, а тут працює лише вона.</string>
+    <string name="fit_vr">Потрібен VR-шолом.</string>
+    <string name="fit_memory">Потрібно %1$d ГБ пам’яті, у телефоні %2$d ГБ.</string>
+    <string name="fit_twelve">Потрібен Direct3D 12 — цей графічний чип може не впоратися.</string>
+    <string name="fit_weak_graphics">Потрібен Direct3D %1$d: важко для цього графічного чипа.</string>
+    <string name="fit_guard">Захист %1$s: може не запуститися, а за гру в мережі обліковий запис можуть заблокувати.</string>
     <string name="game_about">Про гру</string>
     <string name="game_developer">Розробник</string>
     <string name="game_publisher">Видавець</string>
     <string name="game_released">Дата виходу</string>
     <string name="game_genres">Жанр</string>
     <string name="game_requirements">Системні вимоги</string>
-    <string name="game_full_page">Повна сторінка в Steam</string>
+    <string name="game_languages">Мови</string>
+    <string name="game_reviews">Відгуки</string>
+    <string name="game_all_reviews">Усі відгуки</string>
+    <string name="review_up">Рекомендує</string>
+    <string name="review_down">Не рекомендує</string>
+    <string name="video_failed">Відео не відтворилося</string>
+    <string name="game_full_page">Відкрити на сайті</string>
     <string name="game_discuss">Обговорення та посібники</string>
     <string name="search_none">Нічого не знайдено</string>
     <string name="wishlist_empty">Список бажаного порожній</string>
@@ -346,14 +482,80 @@
     <string name="chat_offline">Не в мережі</string>
     <string name="chat_playing">Грає: %1$s</string>
     <string name="chat_no_messages">Повідомлень поки немає</string>
-    <string name="chat_not_sent">Повідомлення не надіслано</string>
+    <string name="chat_search">Пошук</string>
+    <string name="chat_not_found">Нічого не знайдено</string>
+    <string name="chat_section_playing">Грають</string>
+    <string name="chat_section_groups">Групові чати</string>
+    <string name="chat_invisible">Невидимий</string>
+    <string name="chat_status">Статус</string>
+    <string name="chat_notify">Сповіщення про повідомлення</string>
+    <string name="chat_notify_note">Залишається на зв’язку й трохи більше витрачає батарею</string>
+    <string name="chat_popups">Повідомлення поверх гри</string>
+    <string name="chat_voice_input">Диктувати</string>
+    <string name="chat_listening">Слухаю…</string>
+    <string name="chat_no_speech">Голосове введення не спрацювало</string>
+    <string-array name="chat_quick">
+        <item>Так</item>
+        <item>Ні</item>
+        <item>Добре</item>
+        <item>Я в грі, пізніше</item>
+        <item>Хвилинку</item>
+        <item>Зіграємо?</item>
+    </string-array>
+    <string name="chat_waiting">Чекаємо на повідомлення</string>
+    <string name="chat_channel">Повідомлення</string>
+    <string name="chat_reply">Відповісти</string>
+    <string name="chat_you">Ви</string>
+    <string name="chat_mute">Вимкнути сповіщення</string>
+    <string name="chat_unmute">Увімкнути сповіщення</string>
+    <string name="chat_remove">Видалити з друзів</string>
+    <string name="chat_remove_ask">Видалити %1$s з друзів?</string>
+    <string name="chat_copied">Скопійовано</string>
+    <string name="chat_sending">Надсилається…</string>
+    <string name="chat_retry">Не надіслано. Торкніться, щоб повторити</string>
+    <string name="chat_typing">%1$s пише…</string>
+    <string name="chat_today">Сьогодні</string>
+    <string name="chat_yesterday">Учора</string>
+    <string name="chat_join">Приєднатися</string>
+    <string name="chat_join_ask">Приєднатися до гравця %1$s?</string>
+    <string name="chat_invite">Запросити</string>
+    <string name="chat_invite_play">Запросити в гру</string>
+    <string name="chat_invited">Запрошення надіслано</string>
+    <string name="chat_invitation">Запрошення в гру</string>
+    <string name="chat_invitation_to">Запрошення в %1$s</string>
+    <string name="chat_which_game">У яку гру?</string>
+    <string name="chat_no_game">Ви ще ні в що не грали</string>
+    <string name="chat_lets_play">Зіграємо в %1$s? %2$s</string>
+    <string name="chat_photo">Фото</string>
+    <string name="chat_sticker">Стікер</string>
+    <string name="chat_no_stickers">У вас немає стікерів</string>
+    <string name="chat_save">Зберегти</string>
+    <string name="chat_saved">Збережено у ваші зображення</string>
+    <string name="chat_not_saved">Не вдалося зберегти</string>
+    <string name="chat_game_running">Спочатку закрийте запущену гру</string>
     <string name="steam_friends">Друзі</string>
     <string name="steam_mine">Моє</string>
     <string name="steam_voice">Голосові та групові чати</string>
     <string name="steam_voice_on">Триває голосовий чат</string>
-    <string name="steam_voice_leave">Вийти</string>
     <string name="steam_no_microphone">Без доступу до мікрофона говорити не вийде</string>
     <string name="steam_call">Подзвонити</string>
+    <string name="call_incoming">%1$s телефонує</string>
+    <string name="call_accept">Прийняти</string>
+    <string name="call_decline">Відхилити</string>
+    <string name="call_ask">Зателефонувати %1$s?</string>
+    <string name="call_calling">Виклик…</string>
+    <string name="call_failed">Не вдалося почати дзвінок</string>
+    <string name="call_mic">Мікрофон</string>
+    <string name="call_mic_off">Мікрофон вимк.</string>
+    <string name="call_mute">Вимк. мікрофон</string>
+    <string name="call_unmute">Увімк. мікрофон</string>
+    <string name="call_speaker">Динамік</string>
+    <string name="call_speaker_off">Вимк. динамік</string>
+    <string name="call_end">Завершити</string>
+    <string name="call_voice_volume">Голос друга</string>
+    <string name="call_game_volume">Гра</string>
+    <string name="call_page">Сторінка Steam</string>
+    <string name="call_channel">Дзвінки</string>
     <string name="steam_pictures">Зображення та стікери</string>
     <string name="steam_add_friend">Додати друга</string>
     <string name="steam_requests">Запити в друзі</string>
@@ -378,6 +580,12 @@
     <string name="steam_preferences">Налаштування крамниці</string>
     <string name="steam_family">Родина Steam</string>
     <string name="steam_support">Підтримка Steam</string>
+    <string name="web_leave">Відкрити поза застосунком?\n%1$s</string>
+    <string name="web_open">Відкрити</string>
+    <string name="web_no_app">На телефоні нічим це відкрити</string>
+    <string name="web_download">Завантажити %1$s?</string>
+    <string name="web_downloaded">Збережено в «Завантаженнях»: %1$s</string>
+    <string name="web_download_failed">Не вдалося завантажити файл</string>
     <string name="steam_voice_title">Голосовий чат</string>
     <string name="done">Готово</string>
     <string name="edit_controls">Змінити кнопки</string>
@@ -387,6 +595,9 @@
     <string name="pad_button">Призначити</string>
     <string name="pad_add">Додати</string>
     <string name="pad_layouts_title">Розкладки</string>
+    <string name="pad_replace">Замінити</string>
+    <string name="pad_replace_question">Замінити твою розкладку готовою? Кнопки зміняться.</string>
+    <string name="pad_undo">Скасувати зміни</string>
     <string-array name="pad_layouts">
         <item>Стандартна</item>
         <item>Великі кнопки</item>
@@ -425,7 +636,6 @@
         <item>▼</item>
     </string-array>
     <string name="key_space">Пробіл</string>
-    <string name="control_settings">Налаштування керування</string>
     <string name="stick_speed">Чутливість стіків</string>
     <string name="stick_speed_note">Що вища, то коротший хід</string>
     <string name="camera_speed">Швидкість камери</string>
@@ -450,5 +660,8 @@
     <string name="controller_buttons_note">Перепризначення кнопок під’єднаного геймпада</string>
     <string name="usual">Стандартні</string>
     <string name="step_return">Повертаємося до гри…</string>
+    <string name="step_of">Крок %1$d з %2$d</string>
+    <string name="cancel_start">Скасувати запуск</string>
+    <string name="cancel_start_question">Скасувати запуск гри?</string>
     <string name="update_downloading">Завантажуємо оновлення…</string>
 </resources>

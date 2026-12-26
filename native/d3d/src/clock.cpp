@@ -4,7 +4,6 @@
 #include "ticks.h"
 
 #include <algorithm>
-#include <cstring>
 #include <utility>
 
 namespace gd {
@@ -12,10 +11,6 @@ namespace {
 
 // How often it is tried while the figures of one time are gathered.
 constexpr uint32_t TRIES = 20;
-
-// How many numbers a chip multiplies and adds in one step of its clock. Only of those where that is known for
-// sure; of any other it is only said how fast it is beside what it can do.
-uint32_t lanes(const char* chip) { return strstr(chip, "Adreno (TM) 610") ? 128 : 0; }
 
 }  // namespace
 
@@ -82,7 +77,7 @@ void ChipClock::measure(VkCommandBuffer c, bool often) {
         tries_ = TRIES;
     }
     if (const ULONGLONG now = often ? GetTickCount64() : 0; now > next_) {
-        next_ = now + 1000;
+        next_ = now + 5000;
         tries_ = TRIES;
     }
     if (!tries_ || !prepare()) return;
@@ -140,8 +135,6 @@ void ChipClock::read(uint64_t completed) {
         best_ = std::max(best_, work);
         last_[1] = last_[0] > 0 ? last_[0] : work;
         last_[0] = work;
-        const uint32_t each = lanes(gpu_.caps.properties.deviceName);
-        meter::clock = each ? uint32_t(work / each * 1000) : 0;
         meter::speed = uint32_t(work / best_ * 100 + 0.5);
     }
 }

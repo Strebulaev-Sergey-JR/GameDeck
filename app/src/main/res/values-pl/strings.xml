@@ -14,13 +14,14 @@
     <string name="password">Hasło</string>
     <string name="sign_in">Zaloguj się</string>
     <string name="back_to_qr">Wróć do kodu QR</string>
+    <string name="password_promise">Deviant nie jest aplikacją Valve. Hasło jest szyfrowane, trafia tylko do Steam i nie jest zapisywane. W telefonie zostają nazwa konta i klucz logowania ze Steam, aż do wylogowania.</string>
     <string name="guard_approve">Zatwierdź logowanie w aplikacji Steam i wróć tutaj.</string>
     <string name="guard_approve_or_code">Zatwierdź w aplikacji Steam albo wpisz kod Steam Guard.</string>
     <string name="guard_code">Wpisz kod Steam Guard z aplikacji lub e-maila.</string>
     <string name="guard_code_hint">Kod Steam Guard</string>
     <string name="confirm">Potwierdź</string>
     <string name="sign_out">Wyloguj się</string>
-    <string name="sign_out_question">Wylogować się ze Steam na tym telefonie?</string>
+    <string name="sign_out_question">Wylogować się ze Steam na tym telefonie? Pobrane gry zostaną.</string>
     <string name="error_password">Zła nazwa konta lub hasło.</string>
     <string name="error_code">Ten kod nie zadziałał. Spróbuj aktualnego.</string>
     <string name="error_rate_limit">Za dużo prób. Poczekaj chwilę i spróbuj ponownie.</string>
@@ -35,19 +36,36 @@
     <string name="tab_settings">Ustawienia</string>
     <string name="settings_app">Aplikacja</string>
     <string name="settings_phone">Ten telefon</string>
-    <string name="settings_games">Gry</string>
+    <string name="settings_diagnostics">Diagnostyka</string>
     <string name="signed_in">Zalogowano do Steam</string>
     <string name="language">Język</string>
     <string name="language_phone">Jak w telefonie</string>
     <string name="version_label">Wersja</string>
     <string name="free_space">Miejsce na gry</string>
     <string name="phone_ready">Ma wszystko, czego potrzebują gry</string>
+    <string name="phone_strong">Mocny telefon: nawet wymagające gry mają duże szanse</string>
+    <string name="phone_medium">Średni telefon: najlepiej pójdą starsze i lżejsze gry</string>
+    <string name="phone_light">Skromny telefon: nadaje się do lekkich i starych gier</string>
     <string name="phone_needs_arm64">Gry wymagają 64-bitowego telefonu ARM</string>
     <string name="phone_other_graphics">Eksperymentalnie: gry używają sterownika graficznego tego układu, słabiej sprawdzonego niż Snapdragon</string>
     <string name="steam_client">Otwórz Steam dla Windows</string>
     <string name="steam_client_note">Rzadko potrzebne: gry wymagające Steam uruchamiają go same</string>
     <string name="windows_test">Sprawdź, czy gry się uruchomią</string>
     <string name="windows_test_note">Krótki test. Pobiera około 80 MB i zajmuje 500 MB</string>
+    <string name="report_problem">Zgłoś problem</string>
+    <string name="send_report">Wyślij raport</string>
+    <string name="report_intro">Państwa wiadomość i raport o telefonie, grze i jej dziennikach trafią do twórców Deviant. Widzą je tylko oni. Konto nie jest potrzebne.</string>
+    <string name="report_share_intro">Proszę napisać wiadomość i wybrać, dokąd ją wysłać razem z raportem.</string>
+    <string name="report_message_hint">Co się stało? (opcjonalnie)</string>
+    <string name="report_show">Zawartość raportu</string>
+    <string name="report_send">Wyślij</string>
+    <string name="report_share">Wyślij inaczej</string>
+    <string name="report_sent">Raport wysłany, numer %1$d. Dziękujemy!</string>
+    <string name="report_failed">Raport nie został wysłany. Proszę sprawdzić internet lub wysłać go inaczej.</string>
+    <string name="windows_test_question">Test najpierw pobierze %1$s i zajmie około 500 MB.</string>
+    <string name="windows_test_running">Sprawdzanie…</string>
+    <string name="windows_test_ok">Wszystko działa</string>
+    <string name="windows_test_failed">Jest problem</string>
     <string name="copy_report">Kopiuj raport</string>
     <string name="copied">Skopiowano</string>
     <string name="screenshot">Zrzut ekranu</string>
@@ -72,6 +90,31 @@
     <string name="stat_play_time">Czas gry</string>
     <string name="stat_last_played">Ostatnio grano</string>
     <string name="never">Nigdy</string>
+    <string name="achievements">Osiągnięcia</string>
+    <string name="achievements_count">%1$d z %2$d</string>
+    <string name="achievements_none">Ta gra nie ma osiągnięć Steam.</string>
+    <string name="achievements_loading">Pytamy Steam…</string>
+    <string name="achievements_offline">Nie udało się pobrać osiągnięć ze Steam. Sprawdź sieć.</string>
+    <string name="achievement_hidden">Ukryte osiągnięcie</string>
+    <string name="achievement_done">Odblokowane</string>
+    <string name="achievement_got">Odblokowane %1$s</string>
+    <string name="cloud_sent">Zapisano w chmurze · %1$s</string>
+    <string name="cloud_waiting">Nie wszystkie zapisy są już w chmurze</string>
+    <string name="saves_differ">Zapisy się różnią: wybierz, które zachować</string>
+    <string name="saves_question">Zapisy na tym telefonie i w Steam Cloud się zmieniły. Które zachować? Pozostałe zostaną odłożone i można je przywrócić.\n\nNa tym telefonie: %1$s\nW chmurze: %2$s</string>
+    <string name="saves_phone">Z telefonu</string>
+    <string name="saves_cloud">Z chmury</string>
+    <string name="saves_later">Zdecyduj później</string>
+    <string name="saves_applying">Zmiana zapisów…</string>
+    <string name="saves_pending">Wybór zostanie zastosowany, gdy Steam będzie dostępny</string>
+    <string name="saves_not_moved">Nie udało się zmienić zapisów. Zamknij uruchomioną grę i spróbuj ponownie.</string>
+    <string name="saves_not_fetched">Nie udało się pobrać zapisów z chmury. Sprawdź sieć i uruchom grę ponownie.</string>
+    <string name="saves_previous">Przywróć poprzednie zapisy</string>
+    <string name="saves_previous_note">Odłożone %1$s</string>
+    <string name="saves_previous_question">Przywrócić zapisy odłożone %1$s? Obecne zostaną odłożone w ich miejsce.</string>
+    <string name="saves_previous_do">Przywróć</string>
+    <string name="saves_channel">Zapisy w chmurze</string>
+    <string name="saves_notice">Zapisy różnią się od tych w chmurze. Wybierz, które zachować.</string>
     <string name="hours_short">%1$d godz.</string>
     <string name="minutes_short">%1$d min</string>
     <string name="play">Graj</string>
@@ -81,25 +124,55 @@
     <string name="delete">Usuń</string>
     <string name="delete_game">Usuń z telefonu</string>
     <string name="delete_game_question">Usunąć pobrane pliki gry %1$s?</string>
+    <string name="delete_frees">Zwolni się %1$s.</string>
+    <string name="delete_keeps">Zapisy i inne pliki utworzone przez grę (%1$s) zostaną w telefonie i wrócą po ponownym pobraniu.</string>
+    <string name="delete_all">Usuń wszystko</string>
     <string name="metered_question">To połączenie z limitem danych. Gry często mają wiele gigabajtów. Pobrać mimo to?</string>
+    <string name="metered_question_size">To sieć z limitem. Pobrane zostanie %1$s. Pobrać?</string>
+    <string name="wifi_gone">Wi-Fi zniknęło. Pobierać %1$s przez sieć komórkową?</string>
+    <string name="wifi_gone_size">Wi-Fi zniknęło. Pobierać %1$s przez sieć komórkową? Zostało %2$s.</string>
+    <string name="notify_question">Deviant może dać znać, gdy gra się pobierze albo pobieranie się nie uda. Android poprosi o zgodę na powiadomienia.</string>
+    <string name="notify_allow">Dalej</string>
     <string name="downloads">Pobieranie</string>
+    <string name="downloading">Pobieranie</string>
     <string name="download_preparing">Pytamy Steam o listę plików…</string>
+    <string name="size_checking">Sprawdzamy rozmiar…</string>
+    <string name="size_note">Zajmie %1$s · wolne %2$s</string>
+    <string name="warn_room">Brakuje wolnego miejsca.</string>
     <string name="download_progress">%1$s z %2$s</string>
+    <string name="time_left">zostało %1$s</string>
     <string name="percent">%1$d%%</string>
     <string name="download_paused">Wstrzymano</string>
-    <string name="download_done">Pobrano</string>
-    <string name="download_busy">Trwa pobieranie %1$s. Wstrzymaj je, aby zacząć inne.</string>
+    <string name="download_waiting">Czekamy na Wi-Fi</string>
+    <string name="use_mobile_data">Użyj danych komórkowych</string>
+    <string name="download_done">Pobrana</string>
+    <string name="download_ready">Gra pobrana</string>
+    <string name="download_finished">Zakończone pobierania</string>
+    <string name="download_held">Pobieranie wstrzymane na czas gry. Potem ruszy dalej.</string>
+    <string name="download_held_name">%1$s: pobieranie wstrzymane na czas gry</string>
+    <string name="download_during_games">Pobieraj także podczas gry</string>
+    <string name="download_busy">Teraz pobiera się %1$s.</string>
+    <string name="queue_add">Do kolejki</string>
+    <string name="queue_remove">Usuń z kolejki</string>
+    <string name="queued">W kolejce</string>
+    <string name="queue_more">W kolejce: %1$d</string>
     <string name="error_space">Za mało miejsca. Zwolnij %1$s i spróbuj ponownie.</string>
     <string name="error_not_available">Steam nie udostępnia temu kontu wersji tej gry dla Windows.</string>
     <string name="error_download">Pobieranie nie powiodło się. Spróbuj ponownie.</string>
     <string name="error_web_session">Steam nie przyjmuje już zapisanego logowania. Wyloguj się w ustawieniach i zaloguj ponownie.</string>
-    <string name="anti_cheat_warning">Grę %1$s chroni %2$s. Szuka wszystkiego, co nie przypomina zwykłego PC, a telefon nim nie jest. Gra może się nie uruchomić, a za grę w sieci konto Steam może zostać w niej zablokowane.</string>
+    <string name="session_refused">Steam nie przyjmuje już zapisanego logowania.</string>
+    <string name="sign_in_again">Zaloguj ponownie</string>
+    <string name="anti_cheat_warning">Za grę w sieci konto Steam może zostać zablokowane w grze %1$s. Chroni ją %2$s, który może uznać telefon za przerobiony PC, i gra może się nie uruchomić.</string>
+    <string name="warn_memory">Na PC gra wymaga %1$d GB RAM. Ten telefon ma %2$d GB, a część zajmuje Android. Gra może się zamknąć.</string>
+    <string name="warn_direct3d12">Używa Direct3D 12. Takie gry często nie uruchamiają się na telefonie.</string>
     <string name="play_anyway">Graj mimo to</string>
     <string name="launch_settings">Ustawienia uruchamiania</string>
     <string name="group_picture">Obraz</string>
     <string name="group_controls">Sterowanie</string>
-    <string name="group_speed">Szybkość i stabilność</string>
+    <string name="group_speed">Wydajność</string>
     <string name="group_start">Uruchamianie gry (dla zaawansowanych)</string>
+    <string name="group_compat">Zgodność</string>
+    <string name="compat_warning">Zmieniaj tylko, gdy gra nie działa</string>
     <string name="option_screen">Rozdzielczość</string>
     <string name="option_screen_note">Mniejsza ostrość działa szybciej</string>
     <string name="option_frame_limit">Limit FPS</string>
@@ -130,12 +203,23 @@
     <string name="option_fast_sync_note">Wyłącz, jeśli gra się zawiesza</string>
     <string name="option_program">Plik wykonywalny</string>
     <string name="option_arguments">Parametry uruchamiania</string>
-    <string name="option_steam">Uruchamiaj Steam z grą</string>
-    <string name="option_steam_note">Włącz, gdy gra pisze, że Steam nie działa</string>
+    <string name="option_steam">Funkcje Steam w grze</string>
+    <string name="option_steam_note">Osiągnięcia, chmura, gra w sieci</string>
     <string name="reset">Resetuj</string>
     <string name="option_reset">Przywróć domyślne</string>
     <string name="option_reset_question">Przywrócić domyślne ustawienia uruchamiania tej gry?</string>
+    <string name="advanced">Zaawansowane</string>
+    <string name="advanced_note">Cała reszta: obraz, sterowanie, zgodność, uruchamianie</string>
+    <string name="auto_is">Auto (%1$s)</string>
+    <string name="switched_off">Po awarii włączona jest inna opcja</string>
+    <string name="restore">Przywróć</string>
+    <string name="valve_client">klient Steam</string>
+    <string name="arguments_hint">Na przykład: -windowed -novid</string>
     <string name="option_update">Sprawdź nową wersję</string>
+    <string name="update_checking">Sprawdzamy…</string>
+    <string name="update_none">Brak aktualizacji.</string>
+    <string name="update_repair">Sprawdź pliki</string>
+    <string name="update_size">Aktualizacja: %1$s</string>
     <string name="automatic">Automatycznie</string>
     <string name="none">Brak</string>
     <string name="on">Włączone</string>
@@ -159,15 +243,25 @@
     <string name="plays_elsewhere">Na Twoim koncie trwa gra na innym urządzeniu. Najpierw zamknij ją tam.</string>
     <string name="closing">Zamykanie gry…</string>
     <string name="no_program">W tej grze nie znaleziono programu Windows. Wybierz go w ustawieniach uruchamiania.</string>
-    <string name="ended_early">Windows zatrzymał się, zanim cokolwiek pokazał (kod %1$d).</string>
+    <string name="ended_early">Gra zamknęła się, zanim cokolwiek pokazała. Uruchom ją ponownie; jeśli to się powtórzy, zmień ustawienia uruchamiania lub wyślij raport.</string>
+    <string name="failed_space">Za mało miejsca w telefonie. Zwolnij kilka gigabajtów i uruchom ponownie.</string>
+    <string name="failed_network">Brak połączenia z serwerem. Sprawdź internet i uruchom ponownie.</string>
+    <string name="failed_other">Nie udało się przygotować uruchomienia. Uruchom grę ponownie; jeśli to się powtórzy, wyślij raport.</string>
     <string name="game_failed">Gra się nie uruchomiła</string>
     <string name="details">Szczegóły</string>
+    <string name="hide_details">Ukryj szczegóły</string>
     <string name="close">Zamknij</string>
-    <string name="closed_early">Gra %1$s została zamknięta. Jeśli zamknęła się sama, skopiuj raport, aby sprawdzić dlaczego.</string>
+    <string name="closed_early">Gra %1$s została zamknięta. Jeśli zamknęła się sama, wyślij raport.</string>
+    <string name="play_again">Uruchom ponownie</string>
     <string name="game_menu">Menu gry</string>
     <string name="resume_game">Wróć do gry</string>
+    <string name="game_chat">Znajomi i czat</string>
+    <string name="game_guides">Poradniki</string>
+    <string name="game_minimise">Zminimalizuj grę</string>
+    <string name="game_return">%1$s · Wróć do gry</string>
     <string name="keyboard">Klawiatura</string>
     <string name="quit_game">Wyjdź z gry</string>
+    <string name="quit_question">Wyjść z gry? Niezapisany postęp przepadnie.</string>
     <string-array name="texture_sizes">
         <item>Automatycznie</item>
         <item>Wysoka</item>
@@ -192,7 +286,7 @@
         <item>800×600</item>
     </string-array>
     <string-array name="frame_limits">
-        <item>Bez limitu</item>
+        <item>Jak w grze</item>
         <item>Jak ekran</item>
         <item>60</item>
         <item>30</item>
@@ -242,9 +336,14 @@
     <string name="version_note">Dotknij, aby sprawdzić aktualizacje</string>
     <string name="checking_updates">Sprawdzanie aktualizacji…</string>
     <string name="up_to_date">Masz najnowszą wersję</string>
-    <string name="update_ready">Aktualizacja pobrana. Dotknij „Zaktualizuj aplikację”</string>
+    <string name="update_facts">Wersja %1$s\nRozmiar pobierania: %2$s</string>
+    <string name="update_new">Co nowego</string>
+    <string name="install">Zainstaluj</string>
+    <string name="open_settings">Otwórz ustawienia</string>
+    <string name="install_permission">Android wymaga Państwa zgody na instalowanie aktualizacji z Deviant. Proszę włączyć ją na następnym ekranie, wrócić i ponownie dotknąć przycisku aktualizacji.</string>
     <string name="phone_details">Twój telefon</string>
-    <string name="free_space_note">Miejsce na pobrane gry (to nie RAM). Dotknij, aby zwolnić</string>
+    <string name="free_space_note">Ile miejsca zajmuje każda gra</string>
+    <string name="storage_android">Pamięć w Androidzie</string>
     <string name="free_of">Wolne %1$s z %2$s</string>
     <string name="phone_facts">Model: %1$s\nProcesor: %2$s\nPamięć RAM (używana podczas gry): %3$s\nAndroid: %4$s\n\n%5$s</string>
     <string name="group_preset">Szybkie ustawienie</string>
@@ -279,7 +378,7 @@
         <item>Dla starych gier</item>
     </string-array>
     <string-array name="frame_limit_notes">
-        <item>Decyduje gra</item>
+        <item>Gra sama ustala liczbę klatek</item>
         <item>Tyle, ile pokaże ekran</item>
         <item>Płynnie</item>
         <item>Najbardziej oszczędza baterię</item>
@@ -316,6 +415,16 @@
     <string name="steam_community">Społeczność</string>
     <string name="steam_chat">Czat</string>
     <string name="steam_search_hint">Szukaj w sklepie</string>
+    <string name="steam_catalogue">Wszystkie gry</string>
+    <string name="steam_show_all">Pokaż wszystkie</string>
+    <string name="steam_price">Cena</string>
+    <string name="steam_on_sale">Przecenione</string>
+    <string name="steam_genre_any">Wszystkie gatunki</string>
+    <string name="steam_more_results">Pokaż więcej</string>
+    <string name="steam_recent">Ostatnie wyszukiwania</string>
+    <string name="steam_clear">Wyczyść</string>
+    <string name="steam_sort">Kolejność</string>
+    <string name="steam_needs_pc">Do tego potrzebny jest program Steam na komputerze</string>
     <string name="steam_cart">Koszyk</string>
     <string name="steam_more">Więcej</string>
     <string name="steam_notifications">Powiadomienia</string>
@@ -325,16 +434,43 @@
     <string name="steam_account">Konto</string>
     <string name="store_free">Za darmo</string>
     <string name="store_buy">Kup na stronie Steam</string>
+    <string name="store_device">Urządzenie, nie gra</string>
+    <string name="cart_add">Do koszyka</string>
+    <string name="cart_open">W koszyku · Otwórz</string>
+    <string name="cart_failed">Nie udało się dodać. Dodaj na stronie sklepu.</string>
     <string name="wish_add">Dodaj do życzeń</string>
     <string name="wish_remove">Usuń z życzeń</string>
+    <string name="wish_order">Moja kolejność</string>
+    <string name="wish_cheap">Od najtańszych</string>
+    <string name="wish_dear">Od najdroższych</string>
+    <string name="wish_remove_question">Usunąć %1$s z listy życzeń?</string>
     <string name="in_library">W bibliotece</string>
+    <string name="product_downloading">Pobieranie…</string>
+    <string name="fit_yes">Zadziała</string>
+    <string name="fit_slow">Może się zacinać</string>
+    <string name="fit_no">Nie uruchomi się</string>
+    <string name="fit_unknown">Niesprawdzone</string>
+    <string name="fit_ran">Działała już na tym telefonie.</string>
+    <string name="fit_never">Nie była jeszcze uruchamiana na tym telefonie.</string>
+    <string name="fit_windows">Brak wersji na Windows, a tylko taka tu działa.</string>
+    <string name="fit_vr">Wymaga gogli VR.</string>
+    <string name="fit_memory">Wymaga %1$d GB pamięci; telefon ma %2$d GB.</string>
+    <string name="fit_twelve">Wymaga Direct3D 12, z którym ten układ graficzny może sobie nie poradzić.</string>
+    <string name="fit_weak_graphics">Wymaga Direct3D %1$d: dużo dla tego układu graficznego.</string>
+    <string name="fit_guard">Chroniona przez %1$s: może się nie uruchomić, a gra w sieci grozi blokadą konta.</string>
     <string name="game_about">O grze</string>
     <string name="game_developer">Producent</string>
     <string name="game_publisher">Wydawca</string>
     <string name="game_released">Data wydania</string>
     <string name="game_genres">Gatunek</string>
     <string name="game_requirements">Wymagania systemowe</string>
-    <string name="game_full_page">Pełna strona w Steam</string>
+    <string name="game_languages">Języki</string>
+    <string name="game_reviews">Recenzje</string>
+    <string name="game_all_reviews">Wszystkie recenzje</string>
+    <string name="review_up">Poleca</string>
+    <string name="review_down">Nie poleca</string>
+    <string name="video_failed">Nie udało się odtworzyć filmu</string>
+    <string name="game_full_page">Otwórz w witrynie</string>
     <string name="game_discuss">Dyskusje i poradniki</string>
     <string name="search_none">Nic nie znaleziono</string>
     <string name="wishlist_empty">Lista życzeń jest pusta</string>
@@ -346,14 +482,80 @@
     <string name="chat_offline">Niedostępny</string>
     <string name="chat_playing">Gra w: %1$s</string>
     <string name="chat_no_messages">Nie ma jeszcze wiadomości</string>
-    <string name="chat_not_sent">Nie wysłano wiadomości</string>
+    <string name="chat_search">Szukaj</string>
+    <string name="chat_not_found">Nic nie znaleziono</string>
+    <string name="chat_section_playing">W grze</string>
+    <string name="chat_section_groups">Czaty grupowe</string>
+    <string name="chat_invisible">Niewidoczny</string>
+    <string name="chat_status">Status</string>
+    <string name="chat_notify">Powiadomienia o wiadomościach</string>
+    <string name="chat_notify_note">Pozostaje połączona i zużywa trochę więcej baterii</string>
+    <string name="chat_popups">Wiadomości na ekranie gry</string>
+    <string name="chat_voice_input">Dyktuj</string>
+    <string name="chat_listening">Słucham…</string>
+    <string name="chat_no_speech">Pisanie głosowe nie zadziałało</string>
+    <string-array name="chat_quick">
+        <item>Tak</item>
+        <item>Nie</item>
+        <item>OK</item>
+        <item>Gram, później</item>
+        <item>Chwila</item>
+        <item>Gramy?</item>
+    </string-array>
+    <string name="chat_waiting">Czekamy na wiadomości</string>
+    <string name="chat_channel">Wiadomości</string>
+    <string name="chat_reply">Odpowiedz</string>
+    <string name="chat_you">Ty</string>
+    <string name="chat_mute">Wycisz</string>
+    <string name="chat_unmute">Wyłącz wyciszenie</string>
+    <string name="chat_remove">Usuń ze znajomych</string>
+    <string name="chat_remove_ask">Usunąć %1$s ze znajomych?</string>
+    <string name="chat_copied">Skopiowano</string>
+    <string name="chat_sending">Wysyłanie…</string>
+    <string name="chat_retry">Nie wysłano. Dotknij, aby ponowić</string>
+    <string name="chat_typing">%1$s pisze…</string>
+    <string name="chat_today">Dzisiaj</string>
+    <string name="chat_yesterday">Wczoraj</string>
+    <string name="chat_join">Dołącz</string>
+    <string name="chat_join_ask">Dołączyć do %1$s?</string>
+    <string name="chat_invite">Zaproś</string>
+    <string name="chat_invite_play">Zaproś do gry</string>
+    <string name="chat_invited">Wysłano zaproszenie</string>
+    <string name="chat_invitation">Zaproszenie do gry</string>
+    <string name="chat_invitation_to">Zaproszenie do %1$s</string>
+    <string name="chat_which_game">Do której gry?</string>
+    <string name="chat_no_game">Nie grano jeszcze w żadną grę</string>
+    <string name="chat_lets_play">Zagramy w %1$s? %2$s</string>
+    <string name="chat_photo">Zdjęcie</string>
+    <string name="chat_sticker">Naklejka</string>
+    <string name="chat_no_stickers">Nie masz naklejek</string>
+    <string name="chat_save">Zapisz</string>
+    <string name="chat_saved">Zapisano w obrazach</string>
+    <string name="chat_not_saved">Nie udało się zapisać</string>
+    <string name="chat_game_running">Najpierw zamknij uruchomioną grę</string>
     <string name="steam_friends">Znajomi</string>
     <string name="steam_mine">Moje</string>
     <string name="steam_voice">Czaty głosowe i grupowe</string>
     <string name="steam_voice_on">Trwa czat głosowy</string>
-    <string name="steam_voice_leave">Wyjdź</string>
     <string name="steam_no_microphone">Bez mikrofonu nie można rozmawiać</string>
     <string name="steam_call">Zadzwoń</string>
+    <string name="call_incoming">Dzwoni %1$s</string>
+    <string name="call_accept">Odbierz</string>
+    <string name="call_decline">Odrzuć</string>
+    <string name="call_ask">Zadzwonić do %1$s?</string>
+    <string name="call_calling">Dzwonię…</string>
+    <string name="call_failed">Nie udało się zacząć rozmowy</string>
+    <string name="call_mic">Mikrofon</string>
+    <string name="call_mic_off">Mikrofon wył.</string>
+    <string name="call_mute">Wycisz mikrofon</string>
+    <string name="call_unmute">Włącz mikrofon</string>
+    <string name="call_speaker">Głośnik</string>
+    <string name="call_speaker_off">Wyłącz głośnik</string>
+    <string name="call_end">Zakończ</string>
+    <string name="call_voice_volume">Głos znajomego</string>
+    <string name="call_game_volume">Gra</string>
+    <string name="call_page">Strona Steam</string>
+    <string name="call_channel">Rozmowy</string>
     <string name="steam_pictures">Obrazki i naklejki</string>
     <string name="steam_add_friend">Dodaj znajomego</string>
     <string name="steam_requests">Zaproszenia do znajomych</string>
@@ -378,6 +580,12 @@
     <string name="steam_preferences">Ustawienia sklepu</string>
     <string name="steam_family">Rodzina Steam</string>
     <string name="steam_support">Pomoc techniczna Steam</string>
+    <string name="web_leave">Otworzyć poza aplikacją?\n%1$s</string>
+    <string name="web_open">Otwórz</string>
+    <string name="web_no_app">Nic w telefonie tego nie otworzy</string>
+    <string name="web_download">Pobrać %1$s?</string>
+    <string name="web_downloaded">Zapisano w Pobranych: %1$s</string>
+    <string name="web_download_failed">Nie udało się pobrać pliku</string>
     <string name="steam_voice_title">Czat głosowy</string>
     <string name="done">Gotowe</string>
     <string name="edit_controls">Edytuj przyciski</string>
@@ -387,6 +595,9 @@
     <string name="pad_button">Przypisz</string>
     <string name="pad_add">Dodaj</string>
     <string name="pad_layouts_title">Układy</string>
+    <string name="pad_replace">Zastąp</string>
+    <string name="pad_replace_question">Zastąpić twój układ gotowym? Twoje przyciski się zmienią.</string>
+    <string name="pad_undo">Cofnij zmiany</string>
     <string-array name="pad_layouts">
         <item>Standardowy</item>
         <item>Duże przyciski</item>
@@ -425,7 +636,6 @@
         <item>▼</item>
     </string-array>
     <string name="key_space">Spacja</string>
-    <string name="control_settings">Ustawienia sterowania</string>
     <string name="stick_speed">Czułość drążków</string>
     <string name="stick_speed_note">Im wyższa, tym krótszy ruch</string>
     <string name="camera_speed">Szybkość kamery</string>
@@ -450,5 +660,8 @@
     <string name="controller_buttons_note">Zamień przyciski podłączonego pada</string>
     <string name="usual">Standardowe</string>
     <string name="step_return">Powrót do gry…</string>
+    <string name="step_of">Krok %1$d z %2$d</string>
+    <string name="cancel_start">Przerwij uruchamianie</string>
+    <string name="cancel_start_question">Przerwać uruchamianie gry?</string>
     <string name="update_downloading">Pobieranie aktualizacji…</string>
 </resources>

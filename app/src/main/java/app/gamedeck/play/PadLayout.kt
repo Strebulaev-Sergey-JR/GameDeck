@@ -13,6 +13,13 @@ import java.io.IOException
 class Press private constructor(val index: Int, val name: String, val label: String, val kind: Kind, val code: Int) {
     enum class Kind { PAD, LEFT_TRIGGER, RIGHT_TRIGGER, KEY, MOUSE, WHEEL }
 
+    /** [label] for a list, where there is room to name what only has a sign. */
+    val full get() = when (name) {
+        "BACK" -> "Back $label"
+        "START" -> "Start $label"
+        else -> label
+    }
+
     companion object {
         val all: List<Press> = ArrayList<Press>().apply {
             fun put(name: String, label: String, kind: Kind, code: Int) {

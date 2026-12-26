@@ -6,13 +6,18 @@ on:
   push:
     branches: [work/clr, feat/ninety]
     paths: [native/clr/**, tools/clr.sh, .github/workflows/clr.yml]
+  # What takes longer, or says something only of the machine it runs on, runs when it is asked for.
   workflow_dispatch:
+    inputs:
+      what:
+        type: choice
+        options: [compare, endure, endure-theirs, ending, leave, leave-theirs]
 permissions:
   contents: read
 jobs:
   library:
     concurrency:
-      group: clr-library-${{ github.ref }}
+      group: clr-library-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -35,7 +40,7 @@ jobs:
           path: out
   programs:
     concurrency:
-      group: clr-programs-${{ github.ref }}
+      group: clr-programs-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: true
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
@@ -72,7 +77,7 @@ jobs:
   # The same with the class library that games bring along.
   unity:
     concurrency:
-      group: clr-unity-${{ github.ref }}
+      group: clr-unity-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: true
     needs: unity-library
     runs-on: ubuntu-24.04-arm
@@ -101,7 +106,7 @@ jobs:
         run: native/clr/test/libraries.sh out/clr library/linux
   windows:
     concurrency:
-      group: clr-windows-${{ github.ref }}
+      group: clr-windows-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: true
     needs: [library, unity-library, unity-engine]
     runs-on: ubuntu-24.04-arm
@@ -170,10 +175,12 @@ jobs:
           mkdir managed store
           cp lib/*.dll Guest.dll managed/
           printf 'x\0mono_jit_init_version\0mono_runtime_invoke\0' > player.dll
+          printf 'wait-for-native-debugger=0\r\ngc-max-time-slice=0\r\n' > boot.config
           timeout 200 wine ../tests/clr-prepare.exe ./mono-2.0-bdwgc.dll managed player.dll store > prepare.log 2>&1 || echo "the check ended with $?"
           tail -c 3000 prepare.log
           head -c 6000 store/verdict
           grep -q '^yes' store/verdict
+          grep -q '^note: boot.config says gc-max-time-slice=0$' store/verdict
           CLR_STORE=store game managed managed/Guest.dll > again.log 2>&1 || echo "ended with $?"
           grep '^all is well' again.log || { head -c 12000 again.log; exit 1; }
       - name: Drive it with the class library of games
@@ -198,13 +205,6 @@ jobs:
         env:
           DISPLAY: ":9"
         run: native/clr/test/windows.sh tests library/win32 "$(find engine -name mono-2.0-bdwgc.dll | head -1)"
-      # That is how games run today, and what fails here is the translator, not the engine.
-      - name: Let Unity's own engine write methods in our translator
-        if: '!cancelled()'
-        continue-on-error: true
-        env:
-          DISPLAY: ":9"
-        run: native/clr/test/windows.sh tests library/win32 "$(find engine -name mono-2.0-bdwgc.dll | head -1)" i_written
       - name: Check something large
         if: '!cancelled()'
         env:
@@ -218,7 +218,7 @@ jobs:
   # What games bring along, from Unity's open source. Each takes long, so it is built once and kept.
   unity-library:
     concurrency:
-      group: clr-unity-library-${{ github.ref }}
+      group: clr-unity-library-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -243,7 +243,7 @@ jobs:
           path: unity-library
   unity-engine:
     concurrency:
-      group: clr-unity-engine-${{ github.ref }}
+      group: clr-unity-engine-${{ github.ref }}-${{ inputs.what }}
       cancel-in-progress: false
     runs-on: windows-2022
     timeout-minutes: 60
@@ -266,11 +266,12 @@ jobs:
           path: unity-engine
   # How fast it is next to what a game has today: Unity's own engine, which is x64 code, by way of
   # our translator. The processor of the runner is not that of a phone.
-  speed:
+  # The app with the comparison's programs: on Android both engines have what a player has.
+  app:
     if: github.event_name == 'workflow_dispatch'
     needs: [library, unity-library, unity-engine]
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -279,18 +280,85 @@ jobs:
         with:
           pattern: clr-*
           path: made
-      - name: Install Wine for ARM
-        run: |
-          curl -fsSL --retry 5 --retry-all-errors -o wine.tar \
-            https://github.com/AndreRH/hangover/releases/download/hangover-11.16/hangover_11.16_ubuntu2404_noble_arm64.tar
-          echo "94611dad2b23978d35825a018c81b3947caaec174aa04c052849d37bc6a39e72  wine.tar" | sha256sum -c -
-          tar -xf wine.tar
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/cache@v6
+        with:
+          path: |
+            work/llvm-mingw-*
+            work/Vulkan-Headers
+            work/SPIRV-Headers
+          key: d3d-${{ hashFiles('tools/d3d.sh') }}
+      - run: |
           sudo apt-get update -qq
-          sudo apt-get install -qq -y --no-install-recommends ./hangover-*.deb mono-mcs xvfb > install.log 2>&1 || { tail -50 install.log; exit 1; }
-          Xvfb :9 -screen 0 1280x720x24 2> /dev/null &
-          sleep 1
-          DISPLAY=:9 WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' timeout 200 wineboot -i
-          timeout 60 wineserver -w || true
-          cp made/clr-windows/gamedeckcpu*.dll ~/.wine/drive_c/windows/system32/
-      - name: Compare
-        run: native/clr/test/bench/compare.sh made
+          sudo apt-get install -y -qq --no-install-recommends mono-mcs
+      # The server of the libraries turns builds away at times.
+      - run: for turn in 1 2 3; do ./gradlew --no-daemon assembleChecked && exit; sleep 60; done; exit 1
+        env:
+          D3D_WORK: ${{ github.workspace }}/work
+          CPU_WORK: ${{ github.workspace }}/work
+          CLR_WORK: ${{ github.workspace }}/work
+      - name: Lay the programs out
+        run: |
+          mkdir -p input/passes/{ours,theirs,managed}
+          cp app/build/outputs/apk/checked/app-checked.apk input/
+          cp made/clr-windows/{passes,ending,run,clr-prepare}.exe input/passes/
+          cp made/clr-unity-library/win32/{mscorlib,System,System.Core,System.Configuration,System.Xml,System.Security,Mono.Security}.dll input/passes/managed/
+          cd input/passes
+          mcs -nologo -optimize -nostdlib -target:library -r:managed/mscorlib.dll -r:managed/System.dll -r:managed/System.Core.dll -out:managed/Bench.dll ../../native/clr/test/bench/Bench.cs
+          cp "$(find ../../made/clr-unity-engine -name mono-2.0-bdwgc.dll | head -1)" theirs/
+          cp ../../made/clr-windows/mono-2.0-bdwgc.dll ours/
+          # Without Wine's mark it is a library like any other, and is taken from its own folder.
+          dd if=/dev/zero of=ours/mono-2.0-bdwgc.dll bs=1 seek=64 count=16 conv=notrunc status=none
+          file {ours,theirs}/mono-2.0-bdwgc.dll
+      - uses: actions/upload-artifact@v7
+        with:
+          name: passes-input
+          path: input
+          if-no-files-found: error
+  # What Windows itself does with a program that ends while one of its threads is stopped.
+  ending:
+    if: inputs.what == 'ending'
+    needs: library
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: clr-windows
+          path: made
+      - run: ./made/ending.exe 20 4
+        shell: bash
+  passes:
+    if: github.event_name == 'workflow_dispatch'
+    needs: app
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        # A fault may be rare, so that many machines look for it.
+        machine: ${{ fromJSON(startsWith(inputs.what, 'endure') && '[1, 2, 3, 4, 5]' || '[1]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: passes-input
+          path: input
+      - name: Prepare the kernel and tools
+        run: |
+          grep -q binder /proc/filesystems || sudo modprobe binder_linux devices=binder,hwbinder,vndbinder
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq adb
+          lscpu | grep 'Model name'
+      - run: timeout 80m native/clr/test/bench/device.sh input results ${{ inputs.what }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: passes-results-${{ matrix.machine }}
+          path: results

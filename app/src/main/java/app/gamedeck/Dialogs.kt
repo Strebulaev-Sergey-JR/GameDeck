@@ -25,7 +25,8 @@ fun AlertDialog.Builder.showFullscreen(): AlertDialog {
 
 /**
  * Lets the player pick one of [words]; [done] is told only about a change. [notes] say under each
- * word what it does, and [swatches] show the colour it stands for.
+ * word what it does, and [swatches] show the colour it stands for. [again] is one that is told about
+ * even when it is chosen already, as it opens something.
  */
 fun Activity.choose(
     title: String,
@@ -33,6 +34,7 @@ fun Activity.choose(
     now: Int,
     notes: List<String>? = null,
     swatches: List<Int>? = null,
+    again: Int? = null,
     done: (Int) -> Unit,
 ) {
     val items = object : ArrayAdapter<String>(this, R.layout.choice, R.id.choice_name, words) {
@@ -57,7 +59,7 @@ fun Activity.choose(
     }
     AlertDialog.Builder(this)
         .setTitle(title)
-        .setAdapter(items) { _, which -> if (which != now) done(which) }
+        .setAdapter(items) { _, which -> if (which != now || which == again) done(which) }
         .setNegativeButton(android.R.string.cancel, null)
         .showFullscreen()
         .listView.run {

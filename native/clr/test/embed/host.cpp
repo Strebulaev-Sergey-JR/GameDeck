@@ -94,6 +94,19 @@ static Large nativeBigger(Large value, int by) { return {value.a * by, value.b *
 static void* hostFunction(int number) { return number ? reinterpret_cast<void*>(&nativeBigger) : reinterpret_cast<void*>(&nativePower); }
 static int hostUse(int (*function)(int), int times) { int sum = 0; for (int n = 0; n < times; n++) sum += function(n); return sum; }
 static void hostCollect() { mono_gc_collect(0); }
+// Objects change places without a word to the collector, as a player may do it that never asked for steps.
+static void hostSwap(Object* all, uint32_t seed, int length) {
+    Object* volatile* const items = reinterpret_cast<Object* volatile*>(mono_array_addr_with_size(all, 8, 0));
+    for (int n = 0; n < 2000; n++) {
+        seed = seed * 1664525 + 1013904223;
+        const uint32_t a = (seed >> 8) % uint32_t(length);
+        seed = seed * 1664525 + 1013904223;
+        const uint32_t b = (seed >> 8) % uint32_t(length);
+        Object* const one = items[a];
+        items[a] = items[b];
+        items[b] = one;
+    }
+}
 static void hostSay(Object* text) { printf("       %s\n", narrow(text).c_str()); }
 
 static const char* pluginPath;
@@ -146,7 +159,7 @@ int main(int count, char** all) {
     mono_domain_set(domain, 0);
     const struct { const char* name; const void* function; } calls[] = {{"Add", reinterpret_cast<void*>(hostAdd)}, {"Mix", reinterpret_cast<void*>(hostMix)}, {"IsLong", reinterpret_cast<void*>(hostIsLong)}, {"Shout", reinterpret_cast<void*>(hostShout)}, {"Move", reinterpret_cast<void*>(hostMove)},
         {"Sum", reinterpret_cast<void*>(hostSum)}, {"Fill", reinterpret_cast<void*>(hostFill)}, {"Fail", reinterpret_cast<void*>(hostFail)}, {"Again", reinterpret_cast<void*>(hostAgain)}, {"Tiny", reinterpret_cast<void*>(hostTiny)}, {"Function", reinterpret_cast<void*>(hostFunction)},
-        {"Use", reinterpret_cast<void*>(hostUse)}, {"Collect", reinterpret_cast<void*>(hostCollect)}, {"Say", reinterpret_cast<void*>(hostSay)}};
+        {"Use", reinterpret_cast<void*>(hostUse)}, {"Collect", reinterpret_cast<void*>(hostCollect)}, {"Swap", reinterpret_cast<void*>(hostSwap)}, {"Say", reinterpret_cast<void*>(hostSay)}};
     for (const auto& one : calls) mono_add_internal_call((std::string("Guest.Host::") + one.name).c_str(), one.function);
 
     std::vector<char> data;
@@ -246,6 +259,7 @@ int main(int count, char** all) {
         mono_gc_set_incremental(incremental);
         int threads = 4;
         check(incremental ? "garbage found bit by bit" : "garbage", narrow(invoke(tests, "Garbage", nullptr, {&threads})), "0 wrong");
+        if (!incremental) check("references nobody told of", narrow(invoke(tests, "Untold", nullptr, {})), "0 wrong");
         std::vector<std::thread> more;
         for (int n = 0; n < 3; n++) more.emplace_back([&] {
             Object* const thread = mono_thread_attach(domain);

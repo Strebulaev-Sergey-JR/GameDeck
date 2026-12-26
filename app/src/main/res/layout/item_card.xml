@@ -31,6 +31,14 @@
             android:ellipsize="end"
             android:maxLines="1" />
 
+        <TextView
+            android:id="@+id/item_device"
+            style="@style/Note"
+            android:text="@string/store_device"
+            android:textColor="@color/caution"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <include layout="@layout/price" />
     </LinearLayout>
 </LinearLayout>

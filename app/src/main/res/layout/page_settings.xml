@@ -92,11 +92,41 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <LinearLayout
+                android:id="@+id/windows_result"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_group"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/windows_state"
+                    style="@style/Body"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:id="@+id/windows_step"
+                    style="@style/Note"
+                    android:layout_marginTop="2dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/windows_details"
+                style="@style/Secondary"
+                android:layout_marginTop="10dp"
+                android:text="@string/details"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/windows_report"
                 style="@style/Note"
                 android:layout_width="match_parent"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_group"
                 android:padding="14dp"
                 android:textIsSelectable="true"

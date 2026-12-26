@@ -1,0 +1,15 @@
+name = "deviant-report"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+REPO = "Strebulaev-Sergey-JR/Deviant-reports"
+
+# Five reports a minute from one address are plenty.
+[[ratelimits]]
+name = "REPORTS"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 5
+period = 60

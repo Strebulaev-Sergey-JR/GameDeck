@@ -56,7 +56,7 @@ void endProgram() {
     shuttingDown = true;
     fflush(stdout);
     fflush(stderr);
-    sys::endProcess(exitCode);
+    endAtOnce(exitCode);
 }
 
 int runProgram(const char* library, const char* path, int count, char** arguments) {

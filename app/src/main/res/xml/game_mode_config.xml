@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deviant chooses the size and the rate of a game's pictures itself, so Android must not lower them on top of that. -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:allowGameDownscaling="false"
+    android:allowGameFpsOverride="false"
+    android:supportsPerformanceGameMode="true"
+    tools:targetApi="33" />

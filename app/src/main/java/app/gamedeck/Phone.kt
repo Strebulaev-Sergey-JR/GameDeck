@@ -6,6 +6,7 @@ import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.GLES20
 import android.os.Build
+import android.provider.Settings
 import java.io.File
 
 /** What running Windows games needs from the hardware and Android, read from the phone itself. */
@@ -16,6 +17,33 @@ object Phone {
         } else {
             Build.HARDWARE
         }
+
+    /** The processor as it is sold, not by the number its maker files it under. An unknown one keeps that number. */
+    val processor: String
+        get() {
+            val code = chip.substringAfter(' ')
+            return when (chip.substringBefore(' ')) {
+                "QTI", "Qualcomm" -> SNAPDRAGONS[code.substringBefore('-')]?.let { "Snapdragon $it" } ?: "Snapdragon ($code)"
+                "Mediatek" -> "MediaTek $code"
+                else -> chip
+            }
+        }
+
+    private val SNAPDRAGONS = mapOf(
+        "SDM636" to "636", "SDM660" to "660", "SDM670" to "670", "SDM710" to "710", "SDM845" to "845",
+        "SM4250" to "460", "SM4350" to "480", "SM4375" to "4 Gen 1", "SM4450" to "4 Gen 2",
+        "SM6115" to "662", "SM6125" to "665", "SM6150" to "675", "SM6225" to "680", "SM6350" to "690",
+        "SM6375" to "695", "SM6450" to "6 Gen 1",
+        "SM7125" to "720G", "SM7150" to "730", "SM7225" to "750G", "SM7250" to "765G", "SM7325" to "778G",
+        "SM7350" to "780G", "SM7435" to "7s Gen 2", "SM7450" to "7 Gen 1", "SM7475" to "7+ Gen 2",
+        "SM7550" to "7 Gen 3", "SM7635" to "7s Gen 3", "SM7675" to "7+ Gen 3",
+        "SM8150" to "855", "SM8250" to "865", "SM8350" to "888", "SM8450" to "8 Gen 1", "SM8475" to "8+ Gen 1",
+        "SM8550" to "8 Gen 2", "SM8635" to "8s Gen 3", "SM8650" to "8 Gen 3", "SM8750" to "8 Elite",
+    )
+
+    /** The name the phone goes by, which is the one on its box unless the player gave it another. */
+    fun title(context: Context): String =
+        Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.takeIf { it.isNotBlank() } ?: name
 
     /** What its maker calls the phone. */
     val name: String
@@ -88,5 +116,17 @@ object Phone {
             !canPlay -> R.string.phone_needs_arm64
             !adreno -> R.string.phone_other_graphics
             else -> R.string.phone_ready
+        }
+
+    /** What to expect of the phone, in a few words: a rough guess by its graphics, where they can be told. */
+    val estimate: Int
+        get() {
+            val model = adrenoModel
+            return when {
+                verdict != R.string.phone_ready || model == null -> verdict
+                model in 650..699 || model >= 725 -> R.string.phone_strong
+                model in 630..649 || model >= 700 -> R.string.phone_medium
+                else -> R.string.phone_light
+            }
         }
 }

@@ -259,11 +259,34 @@ void runStaticInit(Class* cls) {
 
 // ---- Calls
 
+// Gives back what came out as an exception.
+static Object* enter(Method* method, Entering& entering, Thread* thread) {
+    entering.thread = thread;
+    entering.out = thread->out;
+    thread->out = nullptr;
+    const int failed = reinterpret_cast<EnterCode>(stubs.invoke)(entryOf(method), &entering);
+    thread->out = entering.out;
+    if (!failed) return nullptr;
+    Object* const exception = thread->running;
+    thread->running = nullptr;
+    return exception;
+}
 Object* invoke(Method* method, void* self, void** arguments, Object** thrown) {
     if (thrown) *thrown = nullptr;
     Sig* const sig = method->signature();
+    if (!sig->params.count && sig->ret->el == El::Void && !sig->ret->byref) {
+        // What a player calls the most, for each object in each frame.
+        Entering entering;
+        entering.whole[0] = u64(uintptr_t(self));
+        entering.stack = nullptr;
+        entering.stackWords = 0;
+        Object* const exception = enter(method, entering, clr::self());
+        if (!exception) return nullptr;
+        if (!thrown) raiseOn(exception);
+        *thrown = exception;
+        return nullptr;
+    }
     const Shape& shape = *shapeOf(method);
-    Thread* const thread = clr::self();
     Entering entering{};
     u64 small[16] = {};
     std::vector<u64> large;
@@ -311,14 +334,7 @@ Object* invoke(Method* method, void* self, void** arguments, Object** thrown) {
     }
     entering.stack = stack;
     entering.stackWords = words;
-    entering.thread = thread;
-    entering.out = thread->out;
-    thread->out = nullptr;
-    const int failed = reinterpret_cast<EnterCode>(stubs.invoke)(entryOf(method), &entering);
-    thread->out = entering.out;
-    if (failed) {
-        Object* const exception = thread->running;
-        thread->running = nullptr;
+    if (Object* const exception = enter(method, entering, clr::self())) {
         if (!thrown) { std::vector<u64>().swap(large); raiseOn(exception); }
         *thrown = exception;
         return nullptr;

@@ -43,10 +43,43 @@
 
             <include layout="@layout/price" />
 
+            <!-- Whether it will run on this phone, before anything is bought or looked at. -->
+            <LinearLayout
+                android:id="@+id/product_fit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_panel"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/product_fit_words"
+                    style="@style/Body"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:id="@+id/product_fit_why"
+                    style="@style/Note"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+
             <Button
                 android:id="@+id/product_buy"
                 style="@style/Primary"
                 android:layout_marginTop="12dp" />
+
+            <Button
+                android:id="@+id/product_library"
+                style="@style/Secondary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:text="@string/in_library"
+                android:visibility="gone" />
 
             <Button
                 android:id="@+id/product_wish"
@@ -77,20 +110,37 @@
                 style="@style/Body"
                 android:lineSpacingExtra="3dp" />
 
+            <TextView
+                android:id="@+id/product_reviews_title"
+                style="@style/Section"
+                android:layout_marginStart="0dp"
+                android:text="@string/game_reviews"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/product_reviews"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <LinearLayout
                 android:id="@+id/product_facts"
                 style="@style/Group"
                 android:layout_marginTop="16dp" />
 
-            <TextView
+            <!-- Written for PCs, so folded away: what they mean for the phone is said above. -->
+            <Button
                 android:id="@+id/product_requirements_title"
-                style="@style/Section"
-                android:layout_marginStart="0dp"
+                style="@style/Secondary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="16dp"
                 android:text="@string/game_requirements" />
 
             <TextView
                 android:id="@+id/product_requirements"
-                style="@style/Note" />
+                style="@style/Note"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/product_links"

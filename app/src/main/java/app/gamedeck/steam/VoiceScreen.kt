@@ -2,7 +2,9 @@ package app.gamedeck.steam
 
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.webkit.WebView
+import android.widget.FrameLayout
 import app.gamedeck.R
 import app.gamedeck.SteamWeb
 
@@ -12,7 +14,8 @@ import app.gamedeck.SteamWeb
  * are, whatever else is opened.
  */
 class VoiceScreen(page: SteamPage) :
-    WebScreen(page, "${SteamPage.COMMUNITY}/chat/", page.activity.getString(R.string.steam_voice_title), voice = true) {
+    WebScreen(page, "${SteamPage.COMMUNITY}/chat/", page.activity.getString(R.string.steam_voice_title), voice = true),
+    Voice.Line {
     private val handler = Handler(Looper.getMainLooper())
     private var talking = false
     private var silent = 0
@@ -20,10 +23,17 @@ class VoiceScreen(page: SteamPage) :
     /** The friend to go to once the chat is up, and whether to call them. */
     private var wanted: Pair<Long, Boolean>? = null
 
+    /** Who was called from the app, for the call's screen and notification to name. */
+    private var called: String? = null
+
+    /** The app's own screen of the call, over Steam's page of it. */
+    private var cover: View? = null
+
     override val busy get() = talking
 
-    fun friend(id: Long, call: Boolean) {
+    fun friend(id: Long, call: Boolean, name: String?) {
         wanted = id to call
+        if (call) called = name
         web?.takeIf { it.progress == 100 }?.let(::loaded)
     }
 
@@ -39,8 +49,13 @@ class VoiceScreen(page: SteamPage) :
         silent = 0
         if (!talking) {
             talking = true
-            Voice.left = ::leave
-            Voice.start(page.activity.applicationContext)
+            // A call that was made from a game makes way.
+            val old = Voice.line
+            Voice.line = this
+            old?.leave()
+            Voice.start(page.activity.applicationContext, called)
+            uncover()
+            cover()
             handler.postDelayed(::listen, EVERY)
         }
     }
@@ -55,7 +70,26 @@ class VoiceScreen(page: SteamPage) :
         }
     }
 
-    private fun leave() {
+    private fun cover() {
+        val shade = FrameLayout(page.activity)
+        val call = CallView(shade, page = ::uncover, over = {})
+        shade.setBackgroundColor(page.activity.getColor(R.color.shade))
+        shade.isClickable = true
+        shade.addView(call.view)
+        overlay(shade)
+        cover = shade
+    }
+
+    private fun uncover() {
+        cover?.let { (it.parent as? FrameLayout)?.removeView(it) }
+        cover = null
+    }
+
+    override fun mute(on: Boolean) {
+        web?.evaluateJavascript("window.__dvMute && window.__dvMute($on)", null)
+    }
+
+    override fun leave() {
         destroy()
         page.voiceEnded()
     }
@@ -63,8 +97,13 @@ class VoiceScreen(page: SteamPage) :
     private fun over() {
         if (!talking) return
         talking = false
-        Voice.left = null
-        Voice.stop(page.activity.applicationContext)
+        called = null
+        uncover()
+        // Where another has the microphone by now, its talk is not stopped with this one.
+        if (Voice.line === this) {
+            Voice.line = null
+            Voice.stop(page.activity.applicationContext)
+        }
     }
 
     override fun destroy() {

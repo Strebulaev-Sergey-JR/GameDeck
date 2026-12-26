@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import app.gamedeck.R
+import app.gamedeck.ask
 import app.gamedeck.choose
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -25,12 +26,20 @@ class PadEditor(
     private val done: () -> Unit,
 ) : FrameLayout(activity) {
     private var layout = PadLayout.load(activity, appId, asKeys)
+    /** As it was when the editor was opened, for taking all changes back. */
+    private val before = layout
     private var board = Sheet(layout)
+    /** What was deleted, the last one last. */
+    private val deleted = ArrayList<Control>()
     private val panel: View = activity.layoutInflater.inflate(R.layout.pad_editor, this, false)
     private val name: TextView = panel.findViewById(R.id.pad_name)
     private val size: SeekBar = panel.findViewById(R.id.pad_size)
     private val opacity: SeekBar = panel.findViewById(R.id.pad_opacity)
     private val steers = resources.getStringArray(R.array.steers)
+
+    private fun showOpacity() {
+        opacity.progress = (layout.opacity - LEAST_OPACITY) * opacity.max / (100 - LEAST_OPACITY)
+    }
 
     init {
         setBackgroundColor(0x66000000)
@@ -39,13 +48,29 @@ class PadEditor(
         addView(board, LayoutParams(-1, -1))
         addView(panel)
         panel.setOnTouchListener(Dragged())
-        size.setOnSeekBarChangeListener(Slid { board.resize(it / size.max.toFloat()) })
-        opacity.setOnSeekBarChangeListener(Slid { board.fade(LEAST_OPACITY + it * (100 - LEAST_OPACITY) / opacity.max) })
-        opacity.progress = (layout.opacity - LEAST_OPACITY) * opacity.max / (100 - LEAST_OPACITY)
+        size.setOnSeekBarChangeListener(
+            Slid {
+                board.resize(it / size.max.toFloat())
+                offer()
+            },
+        )
+        opacity.setOnSeekBarChangeListener(
+            Slid {
+                board.fade(LEAST_OPACITY + it * (100 - LEAST_OPACITY) / opacity.max)
+                offer()
+            },
+        )
+        showOpacity()
         click(R.id.pad_done) { close() }
         click(R.id.pad_change) { change() }
         click(R.id.pad_add) { add() }
-        click(R.id.pad_delete) { board.delete() }
+        // With nothing chosen the same button brings back what was deleted.
+        click(R.id.pad_delete) { if (board.chosen != null) board.delete() else board.restore() }
+        click(R.id.pad_undo) {
+            deleted.clear()
+            replace(before)
+            showOpacity()
+        }
         click(R.id.pad_ready) { ready() }
         show()
     }
@@ -70,13 +95,32 @@ class PadEditor(
             control.kind == Control.Kind.BUTTON -> word(Press.of(control.does)!!)
             else -> steers[Steer.of(control.does)!!.ordinal]
         }
-        for (id in listOf(R.id.pad_change, R.id.pad_delete, R.id.pad_size, R.id.pad_size_name)) {
-            panel.findViewById<View>(id).run {
-                isEnabled = control != null
-                alpha = if (control != null) 1f else 0.4f
-            }
-        }
+        for (id in listOf(R.id.pad_change, R.id.pad_size, R.id.pad_size_name)) enable(id, control != null)
         if (control != null) size.progress = (board.share(control) * size.max).roundToInt()
+        offer()
+    }
+
+    private fun enable(id: Int, on: Boolean) = panel.findViewById<View>(id).run {
+        isEnabled = on
+        alpha = if (on) 1f else 0.4f
+    }
+
+    /** What can be taken back now. */
+    private fun offer() {
+        val back = board.chosen == null && deleted.isNotEmpty()
+        panel.findViewById<TextView>(R.id.pad_delete).setText(if (back) R.string.restore else R.string.delete)
+        enable(R.id.pad_delete, back || board.chosen != null)
+        val now = board.layout()
+        panel.findViewById<View>(R.id.pad_undo).visibility =
+            if (now.controls != before.controls || now.opacity != before.opacity) View.VISIBLE else View.GONE
+    }
+
+    private fun replace(next: PadLayout) {
+        layout = next
+        removeView(board)
+        board = Sheet(next)
+        addView(board, 0, LayoutParams(-1, -1))
+        show()
     }
 
     /** A button's name in a list, where there is room for words. */
@@ -84,10 +128,8 @@ class PadEditor(
         press.kind == Press.Kind.MOUSE || press.kind == Press.Kind.WHEEL ->
             resources.getStringArray(R.array.mouse_buttons)[press.index - Press.of("MOUSE_LEFT")!!.index]
         press.name == "KEYCODE_SPACE" -> activity.getString(R.string.key_space)
-        press.name == "BACK" -> "Back  ${press.label}"
-        press.name == "START" -> "Start  ${press.label}"
         press.kind == Press.Kind.PAD && press.code >= PadState.UP -> "${steers[Steer.DPAD.ordinal]} ${press.label}"
-        else -> press.label
+        else -> press.full
     }
 
     private fun choosePress(now: String?, chosen: (String) -> Unit) {
@@ -134,11 +176,13 @@ class PadEditor(
             activity.getString(R.string.pad_layouts_title), resources.getStringArray(PadLayout.names(asKeys)).asList(),
             layouts.indexOfFirst { it.controls == now.controls },
         ) {
-            layout = layouts[it].copy(opacity = now.opacity)
-            removeView(board)
-            board = Sheet(layout)
-            addView(board, 0, LayoutParams(-1, -1))
-            show()
+            fun take() {
+                deleted.clear()
+                replace(PadLayout(layouts[it].controls, now.opacity))
+            }
+            // A layout of the player's own is not thrown away without a word.
+            if (layouts.any { ready -> ready.controls == now.controls }) take()
+            else activity.ask(activity.getString(R.string.pad_replace_question), R.string.pad_replace) { take() }
         }
     }
 
@@ -195,6 +239,7 @@ class PadEditor(
                     if (abs(event.x - downX) > slop || abs(event.y - downY) > slop) moving = true
                     if (moving) {
                         put(part, grid(fromLeft + (event.x - downX) / scale), grid(fromTop + (event.y - downY) / scale))
+                        offer()
                     }
                 }
             }
@@ -230,6 +275,15 @@ class PadEditor(
             chosen = null
             parts.remove(part)
             removeView(part)
+            deleted += part.control
+            show()
+        }
+
+        fun restore() {
+            val part = PadPart(activity, look, if (deleted.isEmpty()) return else deleted.removeAt(deleted.lastIndex))
+            parts += part
+            settle(part, width, height)
+            chosen = part
             show()
         }
 

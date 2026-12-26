@@ -156,7 +156,7 @@ android {
         minSdk = 30
         targetSdk = 36
         // Android only updates an app to a higher version code, so it follows the CI run number.
-        val build = 100 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
+        val build = 102 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
         versionCode = build
         // Shown to the player, so that one build can be told from the next.
         versionName = "0.10.$build"

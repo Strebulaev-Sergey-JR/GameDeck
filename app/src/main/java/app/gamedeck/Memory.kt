@@ -14,6 +14,9 @@ object Memory {
 
     fun little(context: Context): Boolean = info(context).totalMem < LITTLE
 
+    /** What the phone was sold with, in gigabytes: Android keeps a part to itself and reports the rest. */
+    fun gigabytes(context: Context): Int = ((info(context).totalMem + (1L shl 30) - 1) shr 30).toInt()
+
     /** Whether Android is about to end apps for want of memory: twice the mark at which it does. */
     fun runningOut(context: Context): Boolean = info(context).let { it.lowMemory || it.availMem < it.threshold * 2 }
 }

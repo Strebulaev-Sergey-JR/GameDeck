@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A talk by voice: who, how long, what to do with it and how loud it is. Fits a phone held sideways. -->
+<app.gamedeck.FormLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:layout_margin="8dp"
+    android:background="@drawable/bg_menu"
+    android:clickable="true"
+    android:orientation="vertical">
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/call_name"
+            style="@style/PageTitle"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textSize="20sp" />
+
+        <TextView android:id="@+id/call_time" style="@style/Note" android:layout_marginTop="2dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/call_microphone"
+                style="@style/Chip"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/call_mic"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/call_speaker"
+                style="@style/Chip"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/call_speaker"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/call_end"
+                style="@style/Chip"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/call_end"
+                android:textColor="@color/danger"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Note"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:text="@string/call_voice_volume" />
+
+        <SeekBar
+            android:id="@+id/call_voice_volume"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:contentDescription="@string/call_voice_volume" />
+
+        <TextView
+            style="@style/Note"
+            android:layout_width="match_parent"
+            android:layout_marginTop="4dp"
+            android:text="@string/call_game_volume" />
+
+        <SeekBar
+            android:id="@+id/call_game_volume"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:contentDescription="@string/call_game_volume" />
+
+        <TextView
+            android:id="@+id/call_page"
+            style="@style/Chip"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/call_page" />
+    </LinearLayout>
+</ScrollView>
+</app.gamedeck.FormLayout>

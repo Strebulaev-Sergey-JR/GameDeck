@@ -1,9 +1,12 @@
 package app.gamedeck
 
 import android.content.Context
+import com.google.protobuf.GeneratedMessage
 import `in`.dragonbra.javasteam.enums.EResult
 import `in`.dragonbra.javasteam.steam.handlers.steamapps.SteamApps
 import `in`.dragonbra.javasteam.steam.handlers.steamcontent.SteamContent
+import `in`.dragonbra.javasteam.steam.handlers.steamunifiedmessages.UnifiedService
+import `in`.dragonbra.javasteam.steam.handlers.steamuser.ChatMode
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.LogOnDetails
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.SteamUser
 import `in`.dragonbra.javasteam.steam.handlers.steamuser.callback.LoggedOnCallback
@@ -27,7 +30,13 @@ import kotlin.random.Random
  * A signed-on connection to Steam's servers, for what the web API cannot do. Steam says some things
  * once and at the very start: [before] is there to get ready for them.
  */
-class SteamLink(session: Session, loginId: Int, before: SteamLink.() -> Unit = {}) : Closeable {
+class SteamLink(
+    session: Session,
+    loginId: Int,
+    /** The chat asks for Steam's newer way of passing messages on. */
+    chatMode: ChatMode = ChatMode.DEFAULT,
+    before: SteamLink.() -> Unit = {},
+) : Closeable {
     private val client: SteamClient
     private val callbacks: CallbackManager
 
@@ -58,6 +67,7 @@ class SteamLink(session: Session, loginId: Int, before: SteamLink.() -> Unit = {
                     // Its own id, so this sign-on does not push out another one of the account, and the
                     // same every time, as one device's is: a new one per connection looks like many.
                     loginID = loginId,
+                    chatMode = chatMode,
                 ),
             )
         }
@@ -92,6 +102,11 @@ class SteamLink(session: Session, loginId: Int, before: SteamLink.() -> Unit = {
     /** Hears of everything of one kind that Steam sends from here on. */
     fun <T : CallbackMsg> subscribe(kind: Class<T>, heard: (T) -> Unit) {
         callbacks.subscribe(kind) { heard(it) }
+    }
+
+    /** Hears of what one of Steam's services says unasked. */
+    fun <S : UnifiedService, N : GeneratedMessage.Builder<N>> notified(service: Class<S>, kind: Class<N>, heard: (N) -> Unit) {
+        callbacks.subscribeServiceNotification(service, kind) { heard(it.body) }
     }
 
     override fun close() {

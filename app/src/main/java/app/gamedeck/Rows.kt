@@ -22,12 +22,20 @@ class Rows(private val column: LinearLayout, private val compact: Boolean = fals
 
     fun refresh() = updates.forEach { it() }
 
-    fun group(title: Int? = null) {
+    fun group(title: Int? = null, note: Int? = null) {
         if (title != null) {
             val heading = inflater.inflate(R.layout.row_title, column, false) as TextView
             heading.setText(title)
             heading.isAccessibilityHeading = true
             column.addView(heading)
+        }
+        if (note != null) {
+            // Said once over all of the group, in line with its title.
+            val said = inflater.inflate(R.layout.row_title, column, false) as TextView
+            said.setText(note)
+            said.setTextAppearance(R.style.Note)
+            (said.layoutParams as LinearLayout.LayoutParams).topMargin = 0
+            column.addView(said)
         }
         group = inflater.inflate(R.layout.row_group, column, false) as LinearLayout
         group.clipToOutline = true

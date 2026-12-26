@@ -30,29 +30,35 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import app.amphora.sdk.internal.driver.WineDriver
 import app.gamedeck.DownloadService
+import app.gamedeck.Explained
 import app.gamedeck.Game
 import app.gamedeck.Games
 import app.gamedeck.Images
 import app.gamedeck.Language
 import app.gamedeck.Memory
-import app.gamedeck.Phone
 import app.gamedeck.R
 import app.gamedeck.Ready
 import app.gamedeck.Savings
 import app.gamedeck.Session
+import app.gamedeck.ShellActivity
 import app.gamedeck.WindowsRuntime
 import app.gamedeck.Wine
+import app.gamedeck.ask
 import app.gamedeck.goFullscreen
 import app.gamedeck.px
 import app.gamedeck.steam.Voice
-import app.gamedeck.toast
 import java.io.File
 import java.io.IOException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
@@ -67,7 +73,9 @@ class GameActivity : Activity(), Desktop.Events {
     private lateinit var wine: Wine
     lateinit var settings: GameSettings
         private set
-    private var appId = 0
+    var appId = 0
+        private set
+    private var social: GameChat? = null
     private lateinit var parts: Parts.Choice
     @Volatile private var trial: Trial? = null
     private var putAway: PutAway? = null
@@ -100,21 +108,35 @@ class GameActivity : Activity(), Desktop.Events {
             Process.killProcess(Process.myPid())
             return
         }
+        // A notification of a talk or a call that outlived its game is no start of one: over to the app.
+        if (launch == 0L) {
+            startActivity(
+                Intent(intent).setClass(this, ShellActivity::class.java)
+                    .setFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            )
+            finish()
+            // Left alive, the process would pass for a running game.
+            if (!started) Process.killProcess(Process.myPid())
+            return
+        }
+        started = true
         marker.writeText(launch.toString())
-        // Read by the library if this process ends without the player having asked.
-        lastRun(this).writeText(title())
-
         appId = intent.getIntExtra(EXTRA_APP, 0)
+        // Read by the library if this process ends without the player having asked.
+        lastRun(this).writeText("$appId\n${title()}")
+
         settings = GameSettings.load(this, appId)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         status = layoutInflater.inflate(R.layout.game_status, root, false)
         status.findViewById<TextView>(R.id.start_name).text = title()
+        status.findViewById<View>(R.id.start_cancel).setOnClickListener { cancelStart() }
         intent.getStringExtra(EXTRA_ART)?.let { art ->
             images = Images(File(cacheDir, "art")).also { it.header(status.findViewById(R.id.start_art), appId, art) }
         }
         root.addView(status)
         setContentView(root)
+        social = GameChat(this, root).also { it.take(intent) }
         goFullscreen(underCamera = true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, ::goBack)
@@ -126,8 +148,62 @@ class GameActivity : Activity(), Desktop.Events {
     fun title() = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.app_name)
 
     private fun say(text: String) = runOnUiThread {
+        // What is still getting ready has nothing more to say once the player has turned away.
+        if (cancelled) return@runOnUiThread
         status.findViewById<TextView>(R.id.start_step).text = text
         Log.i(TAG, text)
+    }
+
+    /** The parts of a start, as many of them as this one has. */
+    private enum class Stage { SIGN_IN, WINDOWS, CLIENT, GAME }
+
+    @Volatile private var stages = listOf(Stage.WINDOWS, Stage.GAME)
+
+    /** Says how far the start has got. */
+    private fun reached(stage: Stage) = runOnUiThread {
+        if (cancelled) return@runOnUiThread
+        val number = stages.indexOf(stage) + 1
+        status.findViewById<TextView>(R.id.start_count).text = getString(R.string.step_of, number, stages.size)
+        status.findViewById<ProgressBar>(R.id.start_bar).run {
+            max = stages.size
+            progress = number
+        }
+    }
+
+    /** The start screen as it is shown for other waits: nothing to count, and nothing to call off. */
+    private fun waiting(words: Int) {
+        hideProgress()
+        say(getString(words))
+        status.visibility = View.VISIBLE
+    }
+
+    private fun hideProgress() {
+        for (id in listOf(R.id.start_count, R.id.start_bar, R.id.start_cancel)) status.findViewById<View>(id).visibility = View.GONE
+    }
+
+    /** The player has called the start off, or the game has not started at all. */
+    @Volatile private var cancelled = false
+    private var failed = false
+
+    /**
+     * Ends a start on its way. What has been downloaded is kept, and whatever was cut off half done is
+     * done again at the next start: the game may take this process with it at any time anyway.
+     */
+    private fun cancelStart() {
+        if (cancelled || shown) return
+        lastRun(this).delete()
+        trial?.left()
+        trial = null
+        waiting(R.string.closing)
+        cancelled = true
+        Thread {
+            // Before this process has Windows to itself, any that runs is being made ready by the library.
+            val ours = ::wine.isInitialized
+            resumeGame()
+            if (ours) wine.stop()
+            light?.finish()
+            leave(ours)
+        }.start()
     }
 
     /** Everything slow that has to be there before the game's desktop can start. */
@@ -144,10 +220,21 @@ class GameActivity : Activity(), Desktop.Events {
             say(getString(R.string.starting))
             Parts.judge(this, File(filesDir, "wine/wine.log"))
             parts = Parts.choose(this, appId, settings)
-            if (wantsSteam() && parts.steam) {
+            val signsIn = wantsSteam() && parts.steam
+            val opensSteam = intent.getBooleanExtra(EXTRA_STEAM, false)
+            fun stagesWith(client: Boolean) = listOfNotNull(
+                Stage.SIGN_IN.takeIf { signsIn }, Stage.WINDOWS, Stage.CLIENT.takeIf { client }, Stage.GAME,
+            )
+            stages = stagesWith(opensSteam || wantsSteam() && !parts.steam)
+            if (signsIn) {
+                reached(Stage.SIGN_IN)
                 say(getString(R.string.signing_in_steam))
                 light = LightSteam.begin(applicationContext, appId)
             }
+            // Where the light Steam will not do, Valve's client is one stage more.
+            stages = stagesWith(opensSteam || besideSteam)
+            if (cancelled) return
+            reached(Stage.WINDOWS)
             // Perhaps this is all being made ready already, while the game downloads.
             Ready.alone(this, ::say) {
                 WindowsRuntime.install(this, ::say)
@@ -170,11 +257,13 @@ class GameActivity : Activity(), Desktop.Events {
             }
             writeNameServers()
             if (appId > 0) Games.dropInstallers(this, appId)
+            if (cancelled) return
+            reached(if (opensSteam || besideSteam) Stage.CLIENT else Stage.GAME)
             val command = command()
-            runOnUiThread { if (!isDestroyed) start(command.first, command.second) }
+            runOnUiThread { if (!isDestroyed && !cancelled) start(command.first, command.second) }
         } catch (e: Exception) {
             Log.e(TAG, "could not start", e)
-            fail(e.message ?: e.toString())
+            fail(e)
         }
     }
 
@@ -239,9 +328,10 @@ class GameActivity : Activity(), Desktop.Events {
         }
         val start = Programs.choose(this, appId, settings)?.let {
             val fast = fastest()?.size ?: Runtime.getRuntime().availableProcessors()
-            Programs.Start(it.program, Unity.arguments(it.program, it.arguments, fast, quiet = !parts.cameToNothing), it.folder)
-        } ?: throw IOException(getString(R.string.no_program))
-        light?.let { return it.start(wine, start.program, start.arguments, start.folder) to start.folder }
+            val arguments = "${it.arguments} ${intent.getStringExtra(EXTRA_JOIN).orEmpty()}".trim()
+            Programs.Start(it.program, Unity.arguments(it.program, arguments, fast, quiet = !parts.cameToNothing), it.folder)
+        } ?: throw Explained(getString(R.string.no_program))
+        light?.let { return it.start(wine, start.program, start.arguments, start.folder, this::askWhichSaves) to start.folder }
         if (besideSteam) {
             SteamClient.install(this, wine, ::say)
             val signIn = signIn()
@@ -304,8 +394,7 @@ class GameActivity : Activity(), Desktop.Events {
     private fun desktopSize(): Pair<Int, Int> {
         val (width, height) = screenSize()
         val lines = when (settings.screen) {
-            // Older graphics chips draw fewer points in time.
-            Screen.AUTO -> if (Phone.olderTranslator(this)) 540 else 720
+            Screen.AUTO -> autoLines(this)
             Screen.LOW -> 540
             Screen.HIGH -> 1080
             Screen.NATIVE -> height
@@ -335,6 +424,8 @@ class GameActivity : Activity(), Desktop.Events {
         root.post(::fit)
         askForRate()
         showControls()
+        // Over the pointer and the drawn buttons, so that it can be pressed; under the way into the menu.
+        status.bringToFront()
         addMenuButton()
         return desktop
     }
@@ -346,7 +437,7 @@ class GameActivity : Activity(), Desktop.Events {
             Os.setenv("WINE_ANDROID_SOCKET", "gamedeck-${Process.myPid()}", true)
             WineDriver.start(File(WindowsRuntime.folder(this), "lib/wine/aarch64-unix"), desktop)
         } catch (e: UnsatisfiedLinkError) {
-            fail(e.message ?: e.toString())
+            fail(e)
             return
         }
         gamepads = Gamepads(this).also {
@@ -358,6 +449,8 @@ class GameActivity : Activity(), Desktop.Events {
         askForSound()
 
         root.postDelayed(closeLibrary, CLOSE_LIBRARY_AFTER)
+
+        if (!steamStarts) reached(Stage.GAME)
 
         // The player may have left while everything was getting ready.
         if (!visible) pause()
@@ -374,7 +467,7 @@ class GameActivity : Activity(), Desktop.Events {
             val code = try {
                 wine.startDesktop(desktop.width, desktop.height, command, folder).waitFor()
             } catch (e: IOException) {
-                fail(e.message ?: e.toString())
+                fail(e)
                 return@Thread
             }
             Log.i(TAG, "the desktop ended with $code")
@@ -382,7 +475,7 @@ class GameActivity : Activity(), Desktop.Events {
             light?.finish()
             // The driver normally ends this process by itself. If it is still here, finish the job.
             Thread.sleep(EXIT_GRACE)
-            if (shown) leave() else fail(getString(R.string.ended_early, code))
+            if (shown) leave() else fail(getString(R.string.ended_early), "exit code $code")
         }, "wine").start()
         if (steamStarts) Thread(::watchSteam, "steam-start").apply { isDaemon = true }.start()
         Thread(::watch, "watch").apply { isDaemon = true }.start()
@@ -436,6 +529,7 @@ class GameActivity : Activity(), Desktop.Events {
                     }
                 }
                 if (state in setOf("signed", "asks", "alone")) {
+                    reached(Stage.GAME)
                     steamStarts = false
                     trial?.begins()
                     // The game's window shows itself; one that does not is not hidden for ever.
@@ -516,6 +610,10 @@ class GameActivity : Activity(), Desktop.Events {
         if (shown || steamStarts) return
         shown = true
         status.visibility = View.GONE
+        // Once the game is up, so that connecting takes nothing from its start.
+        root.postDelayed({ if (!isFinishing) social?.listen() }, LISTEN_AFTER)
+        // Later waits of this screen are no start: nothing to count, and nothing to call off.
+        hideProgress()
         // The game gets the memory of the picture shown while it was starting.
         status.findViewById<ImageView>(R.id.start_art).setImageDrawable(null)
         images?.close()
@@ -570,13 +668,32 @@ class GameActivity : Activity(), Desktop.Events {
 
     /** The drawn buttons would only show from behind the menu, and nothing on them stays held. */
     private fun coverControls() {
-        val covered = menu != null || editor != null
         screenPad?.let {
             if (covered) it.release()
             it.visibility = if (covered) View.INVISIBLE else View.VISIBLE
         }
         if (visible && !covered) tilt?.start() else tilt?.stop()
-        if (!covered) takeMovesAtOnce()
+        if (covered) {
+            // What was held is let go of, and a mouse the game had taken is the player's again.
+            gamepads?.release()
+            pointer?.fingersCancelled()
+            pointer?.releasePointerCapture()
+        } else {
+            takeMovesAtOnce()
+            takeMouse()
+        }
+    }
+
+    /** Whether something is over the game that has all that is pressed. */
+    private val covered get() = menu != null || editor != null || social?.covering == true
+
+    /** The panel or the call's screen has come or gone. */
+    fun cover() = coverControls()
+
+    private fun takeMouse() {
+        val pointer = pointer?.takeIf { it.captured } ?: return
+        pointer.requestFocus()
+        pointer.requestPointerCapture()
     }
 
     private fun addMenuButton() {
@@ -595,8 +712,8 @@ class GameActivity : Activity(), Desktop.Events {
     }
 
     private fun openMenu() {
-        if (desktop == null || menu != null || editor != null) return
-        val opened = GameMenu(this, root)
+        if (desktop == null || covered) return
+        val opened = GameMenu(this, root, social ?: return)
         menu = opened
         root.addView(opened.view)
         opened.focus()
@@ -615,8 +732,12 @@ class GameActivity : Activity(), Desktop.Events {
         val menu = menu
         val editor = editor
         when {
+            failed -> leave()
             editor != null -> editor.close()
             menu != null -> menu.back()
+            social?.covering == true -> social?.back()
+            // Nothing runs yet that a menu could be over. Asked first: a swipe for back comes easily.
+            desktop == null && !cancelled -> ask(getString(R.string.cancel_start_question), R.string.cancel_start) { cancelStart() }
             else -> openMenu()
         }
     }
@@ -636,17 +757,19 @@ class GameActivity : Activity(), Desktop.Events {
 
     fun takeScreenshot() = Screenshot.take(this, title(), desktop?.surface())
 
-    fun copyReport(note: String = "") {
-        Report.copy(this, title(), note)
-        // Newer Android shows by itself what was copied.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast(R.string.copied)
-    }
+    fun sendReport(note: String = "") = Report.send(this, title(), note)
 
     fun change(next: GameSettings) {
         settings = next
         next.save(this, appId)
         gamepads?.set(next)
         showControls()
+    }
+
+    /** Over to the app, with the game waiting where it is, to be come back to. */
+    fun minimise() {
+        closeMenu()
+        startActivity(Intent(this, ShellActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
     }
 
     fun showKeyboard() {
@@ -662,8 +785,7 @@ class GameActivity : Activity(), Desktop.Events {
         lastRun(this).delete()
         trial?.left()
         trial = null
-        say(getString(R.string.closing))
-        status.visibility = View.VISIBLE
+        waiting(R.string.closing)
         Thread {
             resumeGame()
             wine.stop()
@@ -673,37 +795,55 @@ class GameActivity : Activity(), Desktop.Events {
         }.start()
     }
 
-    private fun leave() {
+    /** [programs] is false where the Windows programs running are not this game's. */
+    private fun leave(programs: Boolean = true) {
         runOnUiThread {
             stopService(Intent(this, GameService::class.java))
-            WinePrograms.signal(OsConstants.SIGKILL)
+            if (programs) WinePrograms.signal(OsConstants.SIGKILL)
             finish()
             root.postDelayed({ Process.killProcess(Process.myPid()) }, 300)
         }
     }
 
-    private fun fail(message: String) = runOnUiThread {
+    /** Says in the player's words what went wrong and what to do; what was thrown is among the details. */
+    private fun fail(thrown: Throwable) {
+        val causes = generateSequence(thrown) { it.cause }.toList()
+        val words = when {
+            thrown is Explained -> thrown.message.orEmpty()
+            causes.any { "ENOSPC" in it.message.orEmpty() } || filesDir.usableSpace < LEAST_ROOM -> getString(R.string.failed_space)
+            causes.any { it is UnknownHostException || it is SocketException || it is SocketTimeoutException || it is SSLException } ->
+                getString(R.string.failed_network)
+            else -> getString(R.string.failed_other)
+        }
+        fail(words, causes.joinToString("\ncaused by ") { it.toString() })
+    }
+
+    private fun fail(why: String, raw: String) = runOnUiThread {
+        // A start that was called off fails as it is torn down, which is nothing to tell.
+        if (cancelled) return@runOnUiThread
+        failed = true
         val log = if (::wine.isInitialized && wine.log.isFile) wine.log.readText().takeLast(3000) else ""
-        Log.e(TAG, "failed: $message\n$log")
+        Log.e(TAG, "failed: $raw\n$log")
         // This screen says what happened, so the library does not have to.
         lastRun(this).delete()
         tilt?.stop()
         tilt = null
+        social?.close()
+        social = null
         root.removeAllViews()
         menu = null
         editor = null
         screenPad = null
         desktop = null
         val view = layoutInflater.inflate(R.layout.game_failed, root, false)
-        view.findViewById<TextView>(R.id.failed_why).text = message
-        view.findViewById<View>(R.id.failed_copy).setOnClickListener { copyReport(message) }
+        view.findViewById<TextView>(R.id.failed_why).text = why
+        view.findViewById<View>(R.id.failed_send).setOnClickListener { sendReport("$why ($raw)") }
         view.findViewById<View>(R.id.failed_close).setOnClickListener { leave() }
         view.findViewById<View>(R.id.failed_details).apply {
-            visibility = if (log.isEmpty()) View.GONE else View.VISIBLE
             setOnClickListener {
                 visibility = View.GONE
                 val details = view.findViewById<TextView>(R.id.failed_log)
-                details.text = log
+                details.text = "$raw\n\n$log".trim()
                 details.visibility = View.VISIBLE
             }
         }
@@ -717,7 +857,8 @@ class GameActivity : Activity(), Desktop.Events {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (menu != null || editor != null) return super.dispatchKeyEvent(event)
+        // With the start failed the controller presses the buttons of the screen that says so.
+        if (covered || failed) return super.dispatchKeyEvent(event)
         if (gamepads?.key(event) == true) {
             // Both middle buttons together open the menu, for playing without touching the screen.
             if (event.keyCode == KeyEvent.KEYCODE_BUTTON_MODE && event.action == KeyEvent.ACTION_UP) openMenu()
@@ -730,7 +871,7 @@ class GameActivity : Activity(), Desktop.Events {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
-        (menu == null && editor == null && gamepads?.motion(event) == true) || super.dispatchGenericMotionEvent(event)
+        (!covered && !failed && gamepads?.motion(event) == true) || super.dispatchGenericMotionEvent(event)
 
     @Deprecated("Only called below Android 13")
     override fun onBackPressed() = goBack()
@@ -739,7 +880,7 @@ class GameActivity : Activity(), Desktop.Events {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
             goFullscreen(underCamera = true)
-            if (pointer?.captured == true) pointer?.requestPointerCapture()
+            if (!covered && pointer?.captured == true) pointer?.requestPointerCapture()
             takeMovesAtOnce()
         }
     }
@@ -761,11 +902,28 @@ class GameActivity : Activity(), Desktop.Events {
         resumeGame()
         // A controller may have been plugged in or taken away meanwhile.
         showControls()
+        social?.shown()
+        // The app may have been looked at meanwhile: its memory is taken back for the game.
+        if (shown) {
+            root.removeCallbacks(closeLibrary)
+            root.postDelayed(closeLibrary, CLOSE_LIBRARY_AFTER)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        social?.take(intent)
+        if (visible) social?.shown()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        social?.permitted(requestCode, grantResults)
     }
 
     /** A game nobody is looking at is stopped where it is, so it neither plays sound nor drains the battery. */
     override fun onStop() {
         visible = false
+        social?.hidden()
         screenPad?.release()
         tilt?.stop()
         gamepads?.quiet()
@@ -859,6 +1017,7 @@ class GameActivity : Activity(), Desktop.Events {
     }
 
     override fun onDestroy() {
+        social?.close()
         audio?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
         super.onDestroy()
     }
@@ -869,6 +1028,9 @@ class GameActivity : Activity(), Desktop.Events {
 
     companion object {
         private const val TAG = "Deviant"
+
+        /** Whether this process has a game. */
+        private var started = false
         private const val EXTRA_APP = "app"
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_ART = "art"
@@ -878,6 +1040,7 @@ class GameActivity : Activity(), Desktop.Events {
         private const val EXTRA_PROGRAM = "program"
         private const val EXTRA_VARIABLES = "variables"
         private const val EXTRA_LOOK = "look"
+        private const val EXTRA_JOIN = "join"
 
         /** Memory seen by other threads in any order: for FEX, and for Deviant's own translator. */
         private val FAST_TRANSLATION = mapOf("FEX_TSOENABLED" to "0", "GAMEDECK_CPU_STRICT" to "0")
@@ -888,12 +1051,15 @@ class GameActivity : Activity(), Desktop.Events {
         private const val SETTLED_AFTER = 30L
         private const val CLOSE_LIBRARY_AFTER = 10_000L
         private const val CLOSE_LIBRARY_AGAIN = 60_000L
+        private const val LISTEN_AFTER = 5_000L
         private val LIBRARY_SERVICES = setOf(DownloadService::class.java.name, Voice::class.java.name)
         private const val REST_TIME = 2_000L
         private const val LONGEST_REST = 20_000L
         private const val LONGEST_RETURN = 4_000L
         private const val REVEAL_AFTER = 20_000L
         private const val EXIT_GRACE = 4_000L
+        /** With less than this left on the phone a failed start is put down to that. */
+        private const val LEAST_ROOM = 200L shl 20
         private val SYSTEM_KEYS = setOf(
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
         )
@@ -909,8 +1075,10 @@ class GameActivity : Activity(), Desktop.Events {
         fun running(context: Context) = context.getSystemService(android.app.ActivityManager::class.java)
             .runningAppProcesses.orEmpty().any { it.processName.endsWith(":game") }
 
-        fun play(context: Context, game: Game) = context.startActivity(
-            intent(context, game.name).putExtra(EXTRA_APP, game.appId).putExtra(EXTRA_ART, Images.splashAddress(game)),
+        /** [join] is what the game is also started with to get into a friend's. */
+        fun play(context: Context, game: Game, join: String = "") = context.startActivity(
+            intent(context, game.name).putExtra(EXTRA_APP, game.appId).putExtra(EXTRA_ART, Images.splashAddress(game))
+                .putExtra(EXTRA_JOIN, join),
         )
 
         fun openSteam(context: Context) =

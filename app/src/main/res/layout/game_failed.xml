@@ -44,7 +44,7 @@
             android:layout_marginTop="20dp"
             android:orientation="horizontal">
 
-            <Button android:id="@+id/failed_copy" style="@style/Primary" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/copy_report" />
+            <Button android:id="@+id/failed_send" style="@style/Primary" android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/send_report" />
 
             <Button
                 android:id="@+id/failed_details"

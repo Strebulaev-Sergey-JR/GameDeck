@@ -3,7 +3,6 @@ package app.gamedeck.play
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
-import android.os.SystemClock
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.InputDevice
@@ -145,6 +144,8 @@ class ScreenPad(
     private var shapedY = 0f
 
     init {
+        // A knob goes with its finger also beyond the edge of its stick.
+        clipChildren = false
         game.arrowWanted = parts.any { it.steer == Steer.MOUSE }
     }
 
@@ -215,12 +216,6 @@ class ScreenPad(
             return
         }
         part.finger = id
-        if (part.control.kind == Control.Kind.STICK) {
-            // Its middle is where the finger is, so the thumb never has to look for it.
-            part.midX = x
-            part.midY = y
-            follow(part)
-        }
         steer(part, x, y)
     }
 
@@ -354,17 +349,11 @@ class ScreenPad(
             return
         }
         val reach = part.width * (if (steer == Steer.RIGHT_STICK || steer == Steer.MOUSE) RIGHT_WAY else LEFT_WAY) / stickSpeed
-        var dx = (x - part.midX) / reach
-        var dy = (y - part.midY) / reach
-        val far = hypot(dx, dy)
-        if (far > FOLLOW) {
-            // The stick comes along, so that turning back never needs the whole way back.
-            val pull = 1 - FOLLOW / far
-            part.midX += dx * pull * reach
-            part.midY += dy * pull * reach
-            dx -= dx * pull
-            dy -= dy * pull
-        }
+        // The stick stays in its place and its knob is under the finger.
+        val asideX = x - (part.left + part.right) / 2f
+        val asideY = y - (part.top + part.bottom) / 2f
+        val dx = asideX / reach
+        val dy = asideY / reach
         when (steer) {
             Steer.LEFT_STICK -> {
                 shape(dx, dy, LEFT_DEAD, LEFT_LEAST, 1f, 1f)
@@ -380,10 +369,9 @@ class ScreenPad(
             }
             else -> turn(part, steer, dx, dy)
         }
-        val length = maxOf(1f, hypot(dx, dy))
-        part.pushX = dx / length
-        part.pushY = dy / length
-        drawSoon(part)
+        part.knobX = asideX
+        part.knobY = asideY
+        part.invalidate()
     }
 
     /** Holds down the keys of the direction a stick or a directional pad is pushed in. */
@@ -441,39 +429,9 @@ class ScreenPad(
             else -> Unit
         }
         part.finger = -1
-        part.pushX = 0f
-        part.pushY = 0f
-        part.translationX = 0f
-        part.translationY = 0f
+        part.knobX = 0f
+        part.knobY = 0f
         part.invalidate()
-    }
-
-    // A stick is drawn thirty times a second at most: every drawing is one more picture for the
-    // graphics chip, which has the game's to draw.
-
-    private var drawnAt = 0L
-    private var drawing = false
-    private val draw = Runnable {
-        drawing = false
-        drawnAt = SystemClock.uptimeMillis()
-        for (i in parts.indices) {
-            val part = parts[i]
-            if (part.control.kind != Control.Kind.STICK || part.finger < 0) continue
-            follow(part)
-            part.invalidate()
-        }
-    }
-
-    private fun drawSoon(part: PadPart) {
-        if (drawing || part.finger < 0) return
-        drawing = true
-        postDelayed(draw, maxOf(0L, DRAW_EVERY - (SystemClock.uptimeMillis() - drawnAt)))
-    }
-
-    /** Moves a stick under its finger, never over the edge of the screen. */
-    private fun follow(part: PadPart) {
-        part.translationX = (part.midX - part.width / 2f).coerceIn(-part.left.toFloat(), (width - part.right).toFloat())
-        part.translationY = (part.midY - part.height / 2f).coerceIn(-part.top.toFloat(), (height - part.bottom).toFloat())
     }
 
     // A stick that moves the mouse does so with every picture of the screen, for as long as it is pushed.
@@ -508,8 +466,6 @@ class ScreenPad(
     }
 
     override fun onDetachedFromWindow() {
-        removeCallbacks(draw)
-        drawing = false
         lookX = 0f
         lookY = 0f
         super.onDetachedFromWindow()
@@ -529,11 +485,10 @@ class ScreenPad(
 
         /** How far next to a stick a finger still takes it, in widths of the stick. */
         const val STICK_MISS = 0.18f
-        const val FOLLOW = 1.4f
 
         /**
-         * How far a finger goes for a stick to be pushed all the way, in widths of the stick. It is less
-         * than the drawn one moves, as a thumb on glass has nothing to push against: some 3.5 mm to run.
+         * How far from its middle a finger is for a stick to be pushed all the way, in widths of the stick.
+         * It is well inside the drawn one, as a thumb on glass has nothing to push against: some 3.5 mm to run.
          * Looking around needs more, to be aimed with.
          */
         const val LEFT_WAY = 0.17f
@@ -552,8 +507,6 @@ class ScreenPad(
         /** From where a direction counts, and how far from an axis its neighbour joins in. */
         const val TURN = 0.28f
         const val SLANT = 0.38f
-
-        const val DRAW_EVERY = 33L
 
         /** Points of the Windows desktop in a second, with the stick pushed all the way. */
         const val MOUSE_SPEED = 900f

@@ -131,6 +131,11 @@ void stopped(State& state, Stop stop) {
 
 }  // namespace
 
+State* stateAt(const void* teb) {
+    const Area* const its = *reinterpret_cast<Area* const*>(static_cast<const uint8_t*>(teb) + 0x1788);
+    return its ? its->state : nullptr;
+}
+
 // Runs x86 code until it comes to code for ARM. Gives back where to go in that code. `again` tells
 // that the program ran already and something came up that needs more than translated code can do.
 extern "C" __attribute__((used)) uint64_t runUntilForeign(State* state, uint32_t again) {
@@ -392,6 +397,7 @@ static LONG stoppedHere(Area* own, ARM64_NT_CONTEXT* native, ARM64_NT_CONTEXT* p
     Registers seen;
     machine().see(*state, from, seen, glue, to);
     put(seen, *program);
+    state->stoppedAt = from.pc;
     return GO_ON;
 }
 

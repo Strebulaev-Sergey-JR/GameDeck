@@ -65,14 +65,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          NOTES: ${{ github.event.pull_request.title || github.event.head_commit.message }}
         run: |
           mv app-release.apk Deviant.apk
           # Builds from before the rename look for the old file name.
           cp Deviant.apk GameDeck.apk
           # What the app itself downloads. Its memory for unpacking is as large as the dictionary.
           xz -k --lzma2=preset=9e,dict=16MiB Deviant.apk
-          echo $((100 + GITHUB_RUN_NUMBER)) > version.txt
+          echo $((102 + GITHUB_RUN_NUMBER)) > version.txt
+          # What the app shows as new before it updates: the title of the change, without the lines of a merge.
+          printf '%s\n' "$NOTES" | grep -v -e '^Merge ' -e '^$' -e '^Refs:' | head -n 8 > notes.txt
           gh release view dev >/dev/null 2>&1 || gh release create dev --prerelease --title "Latest test build" --notes "Latest test build. Third-party components: https://github.com/$GH_REPO/blob/main/NOTICES"
-          gh release upload dev Deviant.apk Deviant.apk.xz GameDeck.apk --clobber
+          gh release upload dev Deviant.apk Deviant.apk.xz GameDeck.apk notes.txt --clobber
           # Last, for it is what tells the app that the others are there.
           gh release upload dev version.txt --clobber

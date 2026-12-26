@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A friend or a group in the chat's list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -30,17 +31,38 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/friend_name"
-            style="@style/Body"
-            android:ellipsize="end"
-            android:maxLines="1" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/friend_name"
+                style="@style/Body"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/friend_time"
+                style="@style/Note"
+                android:layout_marginStart="8dp"
+                android:textSize="11sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/friend_status"
             style="@style/Note"
             android:ellipsize="end"
             android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/friend_last"
+            style="@style/Note"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView

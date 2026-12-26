@@ -7,6 +7,7 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 import android.util.Log
+import app.gamedeck.Session
 import app.gamedeck.SessionStore
 import app.gamedeck.SteamException
 import app.gamedeck.SteamLink
@@ -49,24 +50,10 @@ class SteamLater : JobService() {
         // A game is running and does it itself.
         val lock = SteamAccount.lock(this) ?: return false
         try {
-            val letters = SteamLetters()
-            return SteamLink(session, SteamLine.id(this)) { steam.addHandler(letters) }.use { link ->
-                games.all { game -> bring(SteamLine.Joined(link, letters), user, game) }
-            }
+            return joined(this, session) { joined -> games.all { game -> !stopped && bring(this, joined, user, game) { !stopped } } }
         } finally {
             lock.channel().close()
         }
-    }
-
-    private fun bring(joined: SteamLine.Joined, user: Long, game: Int): Boolean {
-        if (stopped) return false
-        // The game was removed: what it left waits until it is back.
-        val facts = SteamFacts.load(this, game) ?: return true
-        val account = SteamAccount(this, user, game)
-        account.sendStats(joined)
-        account.cloud(facts)?.sync(SteamCloud(joined, game, facts.build)) { !stopped }
-        account.done()
-        return true
     }
 
     companion object {
@@ -87,5 +74,43 @@ class SteamLater : JobService() {
         }
 
         fun stop(context: Context) = context.getSystemService(JobScheduler::class.java).cancel(ID)
+
+        private fun <T> joined(context: Context, session: Session, work: (SteamLine.Joined) -> T): T {
+            val letters = SteamLetters()
+            return SteamLink(session, SteamLine.id(context)) { steam.addHandler(letters) }.use { work(SteamLine.Joined(it, letters)) }
+        }
+
+        private fun bring(context: Context, joined: SteamLine.Joined, user: Long, game: Int, free: () -> Boolean): Boolean {
+            // The game was removed: what it left waits until it is back.
+            val facts = SteamFacts.load(context, game) ?: return true
+            val account = SteamAccount(context, user, game)
+            account.sendStats(joined)
+            if (account.cloud(facts)?.sync(SteamCloud(joined, game, facts.build), free) == false) {
+                // Asking Steam again changes nothing: it is the player who is asked.
+                Saves.tell(context, game)
+                return true
+            }
+            Saves.quiet(context, game)
+            account.done()
+            return true
+        }
+
+        /**
+         * Brings one game's things to Steam at once, for a player who waits for it. False when that
+         * could not be done now, and is left to the job. Not for the main thread.
+         */
+        fun now(context: Context, appId: Int): Boolean {
+            val session = SessionStore(context).load() ?: return false
+            val user = session.steamId.toLongOrNull() ?: return false
+            val lock = SteamAccount.lock(context) ?: return false
+            return try {
+                joined(context, session) { bring(context, it, user, appId) { true } }
+            } catch (e: Exception) {
+                Log.w(TAG, "could not reach Steam", e)
+                false
+            } finally {
+                lock.channel().close()
+            }
+        }
     }
 }

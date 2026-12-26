@@ -30,10 +30,23 @@
             style="@style/PageTitle"
             android:maxWidth="560dp" />
 
+        <TextView
+            android:id="@+id/start_count"
+            style="@style/Note"
+            android:layout_marginTop="12dp" />
+
+        <ProgressBar
+            android:id="@+id/start_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxWidth="560dp"
+            android:progressTint="?attr/accent" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -48,6 +61,13 @@
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
                 android:accessibilityLiveRegion="polite" />
+
+            <Button
+                android:id="@+id/start_cancel"
+                style="@style/Secondary"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="14dp"
+                android:text="@android:string/cancel" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

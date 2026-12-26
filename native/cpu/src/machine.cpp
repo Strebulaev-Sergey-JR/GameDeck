@@ -391,6 +391,10 @@ struct Machine::Parts {
     std::vector<Fixed<uint64_t>> oldLists, olderLists;
     size_t taken = 0;
     uint32_t counters[1 << Shared::COUNTERS] = {};
+    // A bit for each stretch of code that was translated, by its place and its bytes, to tell how often the
+    // same work is done twice. Some share a bit, so the number is a little too high.
+    static constexpr int SEEN = 23;  // bits, as a power of two
+    Fixed<uint64_t> seenCode = Fixed<uint64_t>(1 << (SEEN - 6));
     std::vector<std::unique_ptr<Room>> rooms;
     Enter enter = nullptr;
     // Where the last two rooms start, for those who ask without the lock.
@@ -747,6 +751,9 @@ struct Machine::Parts {
             block.length = 1;
             block.care = block.counted = block.aside = 0;
         } else {
+            const uint64_t bit = ((key * HASH) ^ translator.runs.front().sum) * HASH >> (64 - SEEN);
+            counts.again += seenCode[bit >> 6] >> (bit & 63) & 1;
+            seenCode[bit >> 6] |= 1ull << (bit & 63);
             describe(block, translator);
             counts.loose += Care(block.care) == Care::Loose;
             if (options.ran && Care(block.care) == Care::None && fresh.size() < MOST_NEW) fresh.push_back({pc, uint8_t(key >> Translator::TOP_AT), translator.counted});

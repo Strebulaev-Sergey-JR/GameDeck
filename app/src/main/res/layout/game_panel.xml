@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Friends, conversations and guides at the side of a game that goes on. A touch beside it closes it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel_shade"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#55000000"
+    android:clickable="true">
+
+    <LinearLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="?attr/menuBg"
+        android:clickable="true"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/panel_bar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
+
+            <ImageButton
+                android:id="@+id/panel_back"
+                style="@style/Round"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back" />
+
+            <LinearLayout
+                android:id="@+id/panel_tabs"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView android:id="@+id/panel_friends" style="@style/Segment" android:text="@string/game_chat" android:textSize="13sp" />
+
+                <TextView android:id="@+id/panel_guides" style="@style/Segment" android:text="@string/game_guides" android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/panel_title"
+                style="@style/PageTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="18sp" />
+
+            <ImageButton
+                android:id="@+id/panel_call"
+                style="@style/Round"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/steam_call"
+                android:src="@drawable/ic_call" />
+
+            <ImageButton
+                android:id="@+id/panel_close"
+                style="@style/Round"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/close"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/panel_body"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Answers that take one touch, and speaking instead of typing. -->
+        <app.gamedeck.SidewaysScroll
+            android:id="@+id/panel_quick"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/panel_quick_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingBottom="8dp" />
+        </app.gamedeck.SidewaysScroll>
+    </LinearLayout>
+</FrameLayout>

@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Threading;
 
 public struct Vector {
     public float x, y, z;
@@ -154,15 +155,17 @@ public static class Bench {
         Player.Say(string.Format("turn {0} {1:F3} {2:F4} {3}", name, first, Median(turns), result));
     }
 
-    // A level in memory, and frames that each leave a few hundred KB behind and change some of it.
-    static void Frames() {
+    // A level in memory, and frames that each leave a few hundred KB behind and change some of it. The
+    // large one is what a big game holds: how long a pause gets depends on that. A game does this only
+    // as often as there are pictures, one in so many milliseconds; at full speed it is far more garbage.
+    public static void Frames(string kind, int size, int turns, int each) {
         var level = new List<Item>();
-        for (int n = 0; n < 6000; n++) { Item chain = null; for (int k = 0; k < 60; k++) chain = new Item { Next = chain, Number = k, Boxed = k % 4 == 0 ? new int[8] : null }; level.Add(chain); }
+        for (int n = 0; n < size; n++) { Item chain = null; for (int k = 0; k < 60; k++) chain = new Item { Next = chain, Number = k, Boxed = k % 4 == 0 ? new int[8] : null }; level.Add(chain); }
         var frames = new List<double>(4000);
         var random = new Random(3);
         int before = GC.CollectionCount(0);
         double begun = Now();
-        for (int frame = 0; frame < 3000; frame++) {
+        for (int frame = 0; frame < turns; frame++) {
             double start = Now();
             for (int n = 0; n < 3000; n++) { var item = new Item { Boxed = n }; if (n % 100 == 0) { item.Next = level[random.Next(level.Count)].Next; level[random.Next(level.Count)].Next = item; } }
             var text = new StringBuilder();
@@ -170,12 +173,14 @@ public static class Bench {
             var room = new byte[64 << 10];
             room[frame % room.Length] = (byte)text.Length;
             frames.Add(Now() - start);
+            if (each > 0) Thread.Sleep(Math.Max(0, each - (int)(Now() - start)));
         }
         double whole = Now() - begun;
         double usual = Median(frames);
+        int worst = frames.IndexOf(frames.Max());
         long held = GC.GetTotalMemory(false) >> 20;
         frames.Sort();
-        Player.Say(string.Format("frames {0:F3} {1:F3} {2:F3} {3:F3} {4} {5:F0} {6}", usual, frames[frames.Count * 99 / 100], frames[frames.Count * 999 / 1000], frames[frames.Count - 1], GC.CollectionCount(0) - before, whole, held));
+        Player.Say(string.Format(kind + " {0:F3} {1:F3} {2:F3} {3:F3} {4} {5:F0} {6} {7}", usual, frames[frames.Count * 99 / 100], frames[frames.Count * 999 / 1000], frames[frames.Count - 1], GC.CollectionCount(0) - before, whole, held, worst));
     }
 
     public static void Run() {
@@ -194,6 +199,25 @@ public static class Bench {
         Measure("failures", Failures);
         Measure("to-player", ToPlayer);
         Measure("from-player", FromPlayer);
-        Frames();
+        Frames("frames", 6000, 3000, 0);
+        Frames("large", 60000, 3000, 0);
+    }
+}
+
+// Only the large level: the most memory that this takes is not hidden behind what the others took.
+public static class Level { public static void Run() { Bench.Frames("large", 60000, 3000, 0); Bench.Frames("paced", 60000, 1500, 11); } }
+
+// The program ends in the middle of making garbage, on two threads. How long it goes on differs.
+public static class Leave {
+    static object[] kept = new object[50000];
+    static void Make(int milliseconds) {
+        Stopwatch watch = Stopwatch.StartNew();
+        for (int n = 0; milliseconds < 0 || watch.ElapsedMilliseconds < milliseconds; n++) kept[n % kept.Length] = new byte[200 + n % 1000];
+    }
+    public static void Run() {
+        Thread beside = new Thread(() => Make(-1));
+        beside.IsBackground = true;
+        beside.Start();
+        Make(300 + (Environment.TickCount & 511));
     }
 }

@@ -4,7 +4,6 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_row"
-    android:drawableEnd="@drawable/ic_chevron"
     android:drawablePadding="12dp"
     android:drawableTint="?attr/textMuted"
     android:gravity="center_vertical"

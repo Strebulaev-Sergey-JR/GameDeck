@@ -90,6 +90,18 @@
 
                     <TextView android:id="@+id/game_last" style="@style/StatValue" />
                 </LinearLayout>
+
+                <!-- What Steam's cloud has of the game's saves, as far as it has said so. -->
+                <TextView
+                    android:id="@+id/game_cloud"
+                    style="@style/Note"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="10dp"
+                    android:drawableStart="@drawable/ic_sync"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="?attr/textMuted"
+                    android:gravity="center_vertical"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
@@ -98,11 +110,34 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <TextView
+                    android:id="@+id/game_warning"
+                    style="@style/Note"
+                    android:layout_marginBottom="12dp"
+                    android:drawableStart="@drawable/ic_warning"
+                    android:drawablePadding="10dp"
+                    android:drawableTint="@color/caution"
+                    android:textColor="?attr/text"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/game_clash"
+                    style="@style/Secondary"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:maxLines="3"
+                    android:minHeight="48dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:textColor="@color/caution"
+                    android:visibility="gone" />
+
                 <!-- Two views, so that the picture and the words are each centred in the button. -->
                 <LinearLayout
                     android:id="@+id/game_action"
                     style="@style/Primary"
-                    android:layout_height="56dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
                     android:clickable="true"
                     android:focusable="true"
                     android:orientation="horizontal">
@@ -119,6 +154,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:gravity="center"
                         android:fontFamily="sans-serif-medium"
                         android:importantForAccessibility="no"
                         android:includeFontPadding="false"

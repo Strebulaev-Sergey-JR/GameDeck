@@ -149,7 +149,7 @@ jobs:
           git -C engine checkout -q FETCH_HEAD
           recipe=engine/elements/mesa/turnip.bst
           version=$(sed -n 's/^  MESA_VERSION: //p' "$recipe")
-          curl -sSfLo mesa.tar.xz "https://archive.mesa3d.org/mesa-$version.tar.xz"
+          curl -sSfLo mesa.tar.xz --retry 8 --retry-all-errors --retry-max-time 600 "https://archive.mesa3d.org/mesa-$version.tar.xz"
           echo "$(sed -n 's/^  ref: //p' "$recipe")  mesa.tar.xz" | sha256sum -c
           mkdir mesa && tar -xJf mesa.tar.xz -C mesa --strip-components=1
           for patch in engine/elements/mesa/patches/*.patch native/turnip/*.patch; do
@@ -180,7 +180,7 @@ jobs:
           git -C engine checkout -q FETCH_HEAD
           recipe=engine/elements/mesa/wgl.bst
           version=$(sed -n 's/^  MESA_VERSION: //p' "$recipe")
-          curl -sSfLo mesa.tar.xz "https://archive.mesa3d.org/mesa-$version.tar.xz"
+          curl -sSfLo mesa.tar.xz --retry 8 --retry-all-errors --retry-max-time 600 "https://archive.mesa3d.org/mesa-$version.tar.xz"
           echo "$(sed -n 's/^  ref: //p' "$recipe")  mesa.tar.xz" | sha256sum -c
           mkdir mesa && tar -xJf mesa.tar.xz -C mesa --strip-components=1
           cp native/opengl/*.c mesa/src/util/

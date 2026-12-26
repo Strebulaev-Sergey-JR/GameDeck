@@ -52,7 +52,7 @@ class PadLook(context: Context, opacity: Int) {
 
 /**
  * One control as it is drawn. It paints itself again only when what it shows has changed, and only
- * its own place on the screen; a stick under a finger is moved whole.
+ * its own place on the screen; the knob of a stick goes with its finger.
  */
 @SuppressLint("ViewConstructor")
 class PadPart(context: Context, private val look: PadLook, control: Control) : View(context) {
@@ -84,13 +84,9 @@ class PadPart(context: Context, private val look: PadLook, control: Control) : V
     /** The directions held: 1 up, 2 right, 4 down, 8 left. */
     var directions = 0
 
-    /** Where the stick is pushed, from -1 to 1. */
-    var pushX = 0f
-    var pushY = 0f
-
-    /** Where the middle of a held stick is on the screen: it comes to the finger. */
-    var midX = 0f
-    var midY = 0f
+    /** Where the knob of a stick is, from the middle of the stick: under the finger that holds it. */
+    var knobX = 0f
+    var knobY = 0f
 
     /** Marked by the editor. */
     var chosen = false
@@ -151,8 +147,8 @@ class PadPart(context: Context, private val look: PadLook, control: Control) : V
     private fun stick(canvas: Canvas) {
         body(canvas, look.fill)
         body(canvas, if (chosen) look.chosen else look.edge)
-        val x = width / 2f + pushX * width * REACH
-        val y = height / 2f + pushY * width * REACH
+        val x = width / 2f + knobX
+        val y = height / 2f + knobY
         val radius = width * KNOB
         canvas.drawCircle(x, y, radius, if (finger >= 0) look.lit else look.fill)
         canvas.drawCircle(x, y, radius - look.unit, look.edge)
@@ -174,8 +170,7 @@ class PadPart(context: Context, private val look: PadLook, control: Control) : V
     }
 
     companion object {
-        /** How far the stick goes from its middle and how large its knob is, in widths of the whole. */
-        const val REACH = 0.3f
+        /** How large the knob of a stick is, in widths of the whole. */
         const val KNOB = 0.19f
     }
 }

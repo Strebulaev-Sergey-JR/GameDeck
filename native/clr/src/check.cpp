@@ -443,10 +443,23 @@ void compileAll(Assembly* assembly, Report& report) {
     });
 }
 
+// Whether garbage is collected in steps is settled by the game's makers in a file, or by nobody there.
+std::string stepsOf(const std::string& managed) {
+    const std::string key = "gc-max-time-slice=";
+    size_t size = 0;
+    const u8* const data = sys::mapFile((managed + "/../boot.config").c_str(), &size);
+    if (!data) return "there is no boot.config";
+    const std::string_view all(reinterpret_cast<const char*>(data), size);
+    const size_t at = all.find(key);
+    if (at == all.npos) return "boot.config does not say whether garbage is collected in steps";
+    const size_t end = std::min(all.find_first_of("\r\n", at), all.size());
+    return "boot.config says " + std::string(all.substr(at, std::min<size_t>(end - at, 40)));
+}
+
 bool prepareGame(const char* managed, const char* player, const char* folder) {
     const u64 begun = sys::ticks();
     const std::string code = std::string(folder) + "/code", from = sys::fullPath(managed);
-    course = new Course{std::string(folder) + "/verdict", "the player", {}};
+    course = new Course{std::string(folder) + "/verdict", "the player", {stepsOf(from)}};
     course->tell();
     noteSink = [](const char* text) {
         if (course->notes.size() < 50) course->notes.push_back(text);

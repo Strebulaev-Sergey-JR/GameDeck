@@ -14,13 +14,14 @@
     <string name="password">Parola</string>
     <string name="sign_in">Giriş yap</string>
     <string name="back_to_qr">QR koduna dön</string>
+    <string name="password_promise">Deviant bir Valve uygulaması değildir. Parola şifrelenir, yalnızca Steam’e gönderilir ve kaydedilmez. Çıkış yapana kadar telefonda hesap adı ve Steam’in giriş anahtarı kalır.</string>
     <string name="guard_approve">Bu girişi Steam uygulamasında onayla, sonra buraya dön.</string>
     <string name="guard_approve_or_code">Steam uygulamasında onayla veya Steam Guard kodunu gir.</string>
     <string name="guard_code">Uygulamadaki veya e-postadaki Steam Guard kodunu gir.</string>
     <string name="guard_code_hint">Steam Guard kodu</string>
     <string name="confirm">Onayla</string>
     <string name="sign_out">Çıkış yap</string>
-    <string name="sign_out_question">Bu telefonda Steam’den çıkılsın mı?</string>
+    <string name="sign_out_question">Bu telefonda Steam oturumu kapatılsın mı? İndirilen oyunlar telefonda kalır.</string>
     <string name="error_password">Hesap adı veya parola yanlış.</string>
     <string name="error_code">Bu kod işe yaramadı. Güncel kodu dene.</string>
     <string name="error_rate_limit">Çok fazla deneme. Biraz bekleyip yeniden dene.</string>
@@ -35,19 +36,36 @@
     <string name="tab_settings">Ayarlar</string>
     <string name="settings_app">Uygulama</string>
     <string name="settings_phone">Bu telefon</string>
-    <string name="settings_games">Oyunlar</string>
+    <string name="settings_diagnostics">Tanılama</string>
     <string name="signed_in">Steam’e giriş yapıldı</string>
     <string name="language">Dil</string>
     <string name="language_phone">Telefonla aynı</string>
     <string name="version_label">Sürüm</string>
     <string name="free_space">Oyunlar için depolama</string>
     <string name="phone_ready">Oyunlar için gereken her şey var</string>
+    <string name="phone_strong">Güçlü telefon: ağır oyunların bile şansı yüksek</string>
+    <string name="phone_medium">Orta seviye telefon: eski ve hafif oyunlar için daha uygun</string>
+    <string name="phone_light">Mütevazı telefon: hafif ve eski oyunlar için uygun</string>
     <string name="phone_needs_arm64">Oyunlar için 64 bit ARM telefon gerekir</string>
     <string name="phone_other_graphics">Deneysel: oyunlar bu yonganın kendi grafik sürücüsünü kullanır; Snapdragon kadar denenmedi</string>
     <string name="steam_client">Windows için Steam’i aç</string>
     <string name="steam_client_note">Nadiren gerekir: Steam isteyen oyunlar onu kendisi açar</string>
     <string name="windows_test">Oyunlar açılıyor mu, denetle</string>
     <string name="windows_test_note">Kısa bir test. Yaklaşık 80 MB indirir, 500 MB yer kaplar</string>
+    <string name="report_problem">Sorun bildir</string>
+    <string name="send_report">Rapor gönder</string>
+    <string name="report_intro">Mesajınız ve telefon, oyun ve kayıtlarıyla ilgili rapor Deviant geliştiricilerine gider. Yalnızca onlar görür. Hesap gerekmez.</string>
+    <string name="report_share_intro">Mesajınızı yazın ve raporla birlikte nereye gönderileceğini seçin.</string>
+    <string name="report_message_hint">Ne oldu? (isteğe bağlı)</string>
+    <string name="report_show">Raporda neler var</string>
+    <string name="report_send">Gönder</string>
+    <string name="report_share">Başka yolla gönder</string>
+    <string name="report_sent">Rapor gönderildi, numara %1$d. Teşekkürler!</string>
+    <string name="report_failed">Rapor gönderilmedi. İnterneti kontrol edin veya başka yolla gönderin.</string>
+    <string name="windows_test_question">Test önce %1$s indirir ve yaklaşık 500 MB yer kaplar.</string>
+    <string name="windows_test_running">Kontrol ediliyor…</string>
+    <string name="windows_test_ok">Her şey çalışıyor</string>
+    <string name="windows_test_failed">Bir sorun var</string>
     <string name="copy_report">Raporu kopyala</string>
     <string name="copied">Kopyalandı</string>
     <string name="screenshot">Ekran görüntüsü</string>
@@ -72,6 +90,31 @@
     <string name="stat_play_time">Oynama süresi</string>
     <string name="stat_last_played">Son oynama</string>
     <string name="never">Hiç</string>
+    <string name="achievements">Başarımlar</string>
+    <string name="achievements_count">%1$d / %2$d</string>
+    <string name="achievements_none">Bu oyunda Steam başarımı yok.</string>
+    <string name="achievements_loading">Steam’e soruluyor…</string>
+    <string name="achievements_offline">Başarımlar Steam’den alınamadı. Ağı kontrol edin.</string>
+    <string name="achievement_hidden">Gizli başarım</string>
+    <string name="achievement_done">Kazanıldı</string>
+    <string name="achievement_got">Kazanıldı: %1$s</string>
+    <string name="cloud_sent">Buluta kaydedildi · %1$s</string>
+    <string name="cloud_waiting">Kayıtların tümü henüz bulutta değil</string>
+    <string name="saves_differ">Kayıtlar farklı: hangisinin kalacağını seçin</string>
+    <string name="saves_question">Bu telefondaki ve Steam Bulut’taki kayıtların ikisi de değişti. Hangisini tutmak istiyorsunuz? Diğerleri kenara ayrılır ve geri getirilebilir.\n\nBu telefonda: %1$s\nBulutta: %2$s</string>
+    <string name="saves_phone">Telefondaki</string>
+    <string name="saves_cloud">Buluttaki</string>
+    <string name="saves_later">Sonra karar ver</string>
+    <string name="saves_applying">Kayıtlar değiştiriliyor…</string>
+    <string name="saves_pending">Seçiminiz Steam’e ulaşılınca uygulanır</string>
+    <string name="saves_not_moved">Kayıtlar değiştirilemedi. Açık oyunu kapatıp yeniden deneyin.</string>
+    <string name="saves_not_fetched">Kayıtlar buluttan alınamadı. Ağı kontrol edip oyunu yeniden başlatın.</string>
+    <string name="saves_previous">Önceki kayıtları geri getir</string>
+    <string name="saves_previous_note">Ayrıldı: %1$s</string>
+    <string name="saves_previous_question">%1$s tarihinde ayrılan kayıtlar geri getirilsin mi? Şimdikiler onların yerine ayrılır.</string>
+    <string name="saves_previous_do">Geri getir</string>
+    <string name="saves_channel">Bulut kayıtları</string>
+    <string name="saves_notice">Kayıtlar buluttakilerden farklı. Hangisinin kalacağını seçin.</string>
     <string name="hours_short">%1$d sa</string>
     <string name="minutes_short">%1$d dk</string>
     <string name="play">Oyna</string>
@@ -81,25 +124,55 @@
     <string name="delete">Sil</string>
     <string name="delete_game">Bu telefondan sil</string>
     <string name="delete_game_question">%1$s için indirilen dosyalar silinsin mi?</string>
+    <string name="delete_frees">%1$s boşalacak.</string>
+    <string name="delete_keeps">Kayıtlar ve oyunun oluşturduğu diğer dosyalar (%1$s) telefonda kalır ve yeniden indirdiğinizde geri gelir.</string>
+    <string name="delete_all">Her şeyi sil</string>
     <string name="metered_question">Bu bağlantı kotalı. Oyunlar çoğu zaman gigabaytlarca yer tutar. Yine de indirilsin mi?</string>
+    <string name="metered_question_size">Bu kotalı bir ağ. %1$s indirilecek. Yine de indirilsin mi?</string>
+    <string name="wifi_gone">Wi-Fi gitti. %1$s mobil veriyle indirilsin mi?</string>
+    <string name="wifi_gone_size">Wi-Fi gitti. %1$s mobil veriyle indirilsin mi? %2$s kaldı.</string>
+    <string name="notify_question">Deviant, bir oyun indiğinde veya indirme başarısız olduğunda haber verebilir. Android bildirim izni isteyecek.</string>
+    <string name="notify_allow">Devam</string>
     <string name="downloads">İndirilenler</string>
+    <string name="downloading">İndiriliyor</string>
     <string name="download_preparing">Steam’den dosya listesi isteniyor…</string>
+    <string name="size_checking">Boyut öğreniliyor…</string>
+    <string name="size_note">%1$s yer kaplar · %2$s boş</string>
+    <string name="warn_room">Yeterli boş yer yok.</string>
     <string name="download_progress">%1$s / %2$s</string>
+    <string name="time_left">%1$s kaldı</string>
     <string name="percent">%%%1$d</string>
     <string name="download_paused">Duraklatıldı</string>
+    <string name="download_waiting">Wi-Fi bekleniyor</string>
+    <string name="use_mobile_data">Mobil veri kullan</string>
     <string name="download_done">İndirildi</string>
-    <string name="download_busy">%1$s indiriliyor. Başkasını başlatmak için duraklat.</string>
+    <string name="download_ready">Oyun indirildi</string>
+    <string name="download_finished">Biten indirmeler</string>
+    <string name="download_held">Siz oynarken indirme duraklatıldı. Sonra devam edecek.</string>
+    <string name="download_held_name">%1$s: siz oynarken indirme duraklatıldı</string>
+    <string name="download_during_games">Oynarken de indirmeye devam et</string>
+    <string name="download_busy">Şu anda %1$s indiriliyor.</string>
+    <string name="queue_add">Sıraya ekle</string>
+    <string name="queue_remove">Sıradan çıkar</string>
+    <string name="queued">Sırada</string>
+    <string name="queue_more">Sırada: %1$d</string>
     <string name="error_space">Yeterli alan yok. %1$s boşalt ve yeniden dene.</string>
     <string name="error_not_available">Steam bu oyunun Windows sürümünü bu hesaba sunmuyor.</string>
     <string name="error_download">İndirme başarısız oldu. Yeniden dene.</string>
     <string name="error_web_session">Steam kayıtlı girişi artık kabul etmiyor. Ayarlar’dan çıkış yapıp yeniden giriş yap.</string>
-    <string name="anti_cheat_warning">%1$s, %2$s ile korunuyor. Sıradan bir bilgisayara benzemeyen her şeyi arar; telefon da benzemez. Oyun başlamayabilir ve çevrimiçi oynamak Steam hesabının bu oyundan yasaklanmasına yol açabilir.</string>
+    <string name="session_refused">Steam kayıtlı girişi artık kabul etmiyor.</string>
+    <string name="sign_in_again">Yeniden giriş yap</string>
+    <string name="anti_cheat_warning">Çevrimiçi oynamak Steam hesabının %1$s oyunundan yasaklanmasına yol açabilir. Oyun %2$s ile korunuyor; telefonu kurcalanmış bir bilgisayar sayabilir ve oyun başlamayabilir.</string>
+    <string name="warn_memory">Bilgisayarda %1$d GB RAM istiyor. Bu telefonda %2$d GB var ve bir kısmını Android kullanıyor. Oyun kapanabilir.</string>
+    <string name="warn_direct3d12">Direct3D 12 kullanıyor. Bu tür oyunlar telefonda çoğu zaman açılmaz.</string>
     <string name="play_anyway">Yine de oyna</string>
     <string name="launch_settings">Başlatma ayarları</string>
     <string name="group_picture">Görüntü</string>
     <string name="group_controls">Kontroller</string>
-    <string name="group_speed">Hız ve kararlılık</string>
+    <string name="group_speed">Performans</string>
     <string name="group_start">Oyun başlatma (ileri düzey)</string>
+    <string name="group_compat">Uyumluluk</string>
+    <string name="compat_warning">Yalnızca oyun çalışmıyorsa değiştir</string>
     <string name="option_screen">Çözünürlük</string>
     <string name="option_screen_note">Daha az netlik daha hızlı çalışır</string>
     <string name="option_frame_limit">FPS sınırı</string>
@@ -130,12 +203,23 @@
     <string name="option_fast_sync_note">Oyun donuyorsa kapat</string>
     <string name="option_program">Çalıştırılabilir dosya</string>
     <string name="option_arguments">Başlatma seçenekleri</string>
-    <string name="option_steam">Oyunla birlikte Steam’i aç</string>
-    <string name="option_steam_note">Oyun Steam açık değil diyorsa aç</string>
+    <string name="option_steam">Oyunda Steam özellikleri</string>
+    <string name="option_steam_note">Başarımlar, bulut, çevrimiçi oyun</string>
     <string name="reset">Sıfırla</string>
     <string name="option_reset">Varsayılana dön</string>
     <string name="option_reset_question">Bu oyunun tüm başlatma ayarları sıfırlansın mı?</string>
+    <string name="advanced">Gelişmiş</string>
+    <string name="advanced_note">Geri kalan her şey: görüntü, kontroller, uyumluluk, başlatma</string>
+    <string name="auto_is">Otomatik (%1$s)</string>
+    <string name="switched_off">Bir hatadan sonra başka seçenek etkin</string>
+    <string name="restore">Geri al</string>
+    <string name="valve_client">Steam istemcisi</string>
+    <string name="arguments_hint">Örneğin: -windowed -novid</string>
     <string name="option_update">Yeni sürümü denetle</string>
+    <string name="update_checking">Denetleniyor…</string>
+    <string name="update_none">Güncelleme yok.</string>
+    <string name="update_repair">Dosyaları denetle</string>
+    <string name="update_size">Güncelleme: %1$s</string>
     <string name="automatic">Otomatik</string>
     <string name="none">Yok</string>
     <string name="on">Açık</string>
@@ -159,15 +243,25 @@
     <string name="plays_elsewhere">Hesabınızla başka bir cihazda oynanıyor. Önce oyunu orada kapatın.</string>
     <string name="closing">Oyun kapatılıyor…</string>
     <string name="no_program">Bu oyunda Windows programı bulunamadı. Başlatma ayarlarından birini seç.</string>
-    <string name="ended_early">Windows bir şey göstermeden durdu (kod %1$d).</string>
+    <string name="ended_early">Oyun bir şey göstermeden kapandı. Yeniden başlat; tekrarlanırsa başlatma ayarlarını değiştir veya rapor gönder.</string>
+    <string name="failed_space">Telefonda yeterli yer yok. Birkaç gigabayt boşalt ve yeniden başlat.</string>
+    <string name="failed_network">Sunucuya bağlanılamıyor. İnterneti kontrol edip yeniden başlat.</string>
+    <string name="failed_other">Başlatma hazırlanamadı. Oyunu yeniden başlat; tekrarlanırsa rapor gönder.</string>
     <string name="game_failed">Oyun başlamadı</string>
     <string name="details">Ayrıntılar</string>
+    <string name="hide_details">Ayrıntıları gizle</string>
     <string name="close">Kapat</string>
-    <string name="closed_early">%1$s kapandı. Kendiliğinden kapandıysa nedenini öğrenmek için raporu kopyala.</string>
+    <string name="closed_early">%1$s kapandı. Kendiliğinden kapandıysa rapor gönder.</string>
+    <string name="play_again">Yeniden başlat</string>
     <string name="game_menu">Oyun menüsü</string>
     <string name="resume_game">Oyuna dön</string>
+    <string name="game_chat">Arkadaşlar ve sohbet</string>
+    <string name="game_guides">Rehberler</string>
+    <string name="game_minimise">Oyunu küçült</string>
+    <string name="game_return">%1$s · Oyuna dön</string>
     <string name="keyboard">Klavye</string>
     <string name="quit_game">Oyundan çık</string>
+    <string name="quit_question">Oyundan çıkılsın mı? Kaydedilmemiş ilerleme kaybolur.</string>
     <string-array name="texture_sizes">
         <item>Otomatik</item>
         <item>Yüksek</item>
@@ -192,7 +286,7 @@
         <item>800×600</item>
     </string-array>
     <string-array name="frame_limits">
-        <item>Sınırsız</item>
+        <item>Oyundaki gibi</item>
         <item>Ekran kadar</item>
         <item>60</item>
         <item>30</item>
@@ -242,9 +336,14 @@
     <string name="version_note">Güncelleme aramak için dokun</string>
     <string name="checking_updates">Güncellemeler aranıyor…</string>
     <string name="up_to_date">En son sürüm sende</string>
-    <string name="update_ready">Güncelleme indirildi. “Uygulamayı güncelle”ye dokun</string>
+    <string name="update_facts">Sürüm %1$s\nİndirme boyutu: %2$s</string>
+    <string name="update_new">Yenilikler</string>
+    <string name="install">Yükle</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="install_permission">Android, Deviant üzerinden güncelleme yüklemek için izninizi istiyor. Sonraki ekranda izni açın, geri dönün ve güncelleme düğmesine tekrar dokunun.</string>
     <string name="phone_details">Telefonun</string>
-    <string name="free_space_note">İndirilen oyunlar için yer (RAM değil). Boşaltmak için dokun</string>
+    <string name="free_space_note">Her oyunun ne kadar yer kapladığı</string>
+    <string name="storage_android">Android depolama</string>
     <string name="free_of">%2$s içinde %1$s boş</string>
     <string name="phone_facts">Model: %1$s\nİşlemci: %2$s\nRAM (oyun sırasında kullanılan bellek): %3$s\nAndroid: %4$s\n\n%5$s</string>
     <string name="group_preset">Hızlı ayar</string>
@@ -279,7 +378,7 @@
         <item>Eski oyunlar için</item>
     </string-array>
     <string-array name="frame_limit_notes">
-        <item>Oyun karar verir</item>
+        <item>Kare hızını oyun kendisi belirler</item>
         <item>Ekranın gösterebildiği kadar</item>
         <item>Akıcı</item>
         <item>Pili en çok korur</item>
@@ -316,6 +415,16 @@
     <string name="steam_community">Topluluk</string>
     <string name="steam_chat">Sohbet</string>
     <string name="steam_search_hint">Mağazada ara</string>
+    <string name="steam_catalogue">Tüm oyunlar</string>
+    <string name="steam_show_all">Tümünü göster</string>
+    <string name="steam_price">Fiyat</string>
+    <string name="steam_on_sale">İndirimde</string>
+    <string name="steam_genre_any">Tüm türler</string>
+    <string name="steam_more_results">Daha fazla göster</string>
+    <string name="steam_recent">Son aramalar</string>
+    <string name="steam_clear">Temizle</string>
+    <string name="steam_sort">Sıralama</string>
+    <string name="steam_needs_pc">Bunun için bilgisayarda Steam programı gerekir</string>
     <string name="steam_cart">Sepet</string>
     <string name="steam_more">Diğer</string>
     <string name="steam_notifications">Bildirimler</string>
@@ -325,16 +434,43 @@
     <string name="steam_account">Hesap</string>
     <string name="store_free">Ücretsiz</string>
     <string name="store_buy">Steam sitesinde satın al</string>
+    <string name="store_device">Oyun değil, cihaz</string>
+    <string name="cart_add">Sepete ekle</string>
+    <string name="cart_open">Sepette · Aç</string>
+    <string name="cart_failed">Eklenemedi. Mağaza sayfasından ekleyin.</string>
     <string name="wish_add">İstek listesine ekle</string>
     <string name="wish_remove">İstek listesinden çıkar</string>
+    <string name="wish_order">Benim sıralamam</string>
+    <string name="wish_cheap">Önce en ucuz</string>
+    <string name="wish_dear">Önce en pahalı</string>
+    <string name="wish_remove_question">%1$s istek listesinden çıkarılsın mı?</string>
     <string name="in_library">Kütüphanenizde</string>
+    <string name="product_downloading">İndiriliyor…</string>
+    <string name="fit_yes">Çalışır</string>
+    <string name="fit_slow">Takılabilir</string>
+    <string name="fit_no">Çalışmaz</string>
+    <string name="fit_unknown">Denenmedi</string>
+    <string name="fit_ran">Bu telefonda daha önce çalıştı.</string>
+    <string name="fit_never">Bu telefonda henüz başlatılmadı.</string>
+    <string name="fit_windows">Windows sürümü yok; burada yalnızca o çalışır.</string>
+    <string name="fit_vr">VR başlığı gerekir.</string>
+    <string name="fit_memory">%1$d GB bellek istiyor; bu telefonda %2$d GB var.</string>
+    <string name="fit_twelve">Direct3D 12 gerektirir; bu grafik yongası yetmeyebilir.</string>
+    <string name="fit_weak_graphics">Direct3D %1$d gerektirir: bu grafik yongası için ağır.</string>
+    <string name="fit_guard">%1$s korumalı: açılmayabilir ve çevrimiçi oynamak hesabı yasaklatabilir.</string>
     <string name="game_about">Oyun hakkında</string>
     <string name="game_developer">Geliştirici</string>
     <string name="game_publisher">Yayıncı</string>
     <string name="game_released">Çıkış tarihi</string>
     <string name="game_genres">Tür</string>
     <string name="game_requirements">Sistem gereksinimleri</string>
-    <string name="game_full_page">Steam’deki tam sayfa</string>
+    <string name="game_languages">Diller</string>
+    <string name="game_reviews">İncelemeler</string>
+    <string name="game_all_reviews">Tüm incelemeler</string>
+    <string name="review_up">Öneriyor</string>
+    <string name="review_down">Önermiyor</string>
+    <string name="video_failed">Video oynatılamadı</string>
+    <string name="game_full_page">Sitede aç</string>
     <string name="game_discuss">Tartışmalar ve rehberler</string>
     <string name="search_none">Hiçbir şey bulunamadı</string>
     <string name="wishlist_empty">İstek listeniz boş</string>
@@ -346,14 +482,80 @@
     <string name="chat_offline">Çevrimdışı</string>
     <string name="chat_playing">Oynuyor: %1$s</string>
     <string name="chat_no_messages">Henüz mesaj yok</string>
-    <string name="chat_not_sent">Mesaj gönderilemedi</string>
+    <string name="chat_search">Ara</string>
+    <string name="chat_not_found">Hiçbir şey bulunamadı</string>
+    <string name="chat_section_playing">Oyunda</string>
+    <string name="chat_section_groups">Grup sohbetleri</string>
+    <string name="chat_invisible">Görünmez</string>
+    <string name="chat_status">Durum</string>
+    <string name="chat_notify">Mesaj bildirimleri</string>
+    <string name="chat_notify_note">Bağlı kalır ve biraz daha fazla pil kullanır</string>
+    <string name="chat_popups">Oyun üstünde mesajlar</string>
+    <string name="chat_voice_input">Sesle yaz</string>
+    <string name="chat_listening">Dinliyorum…</string>
+    <string name="chat_no_speech">Sesle yazma çalışmadı</string>
+    <string-array name="chat_quick">
+        <item>Evet</item>
+        <item>Hayır</item>
+        <item>Tamam</item>
+        <item>Oyundayım, sonra</item>
+        <item>Bir dakika</item>
+        <item>Oynayalım mı?</item>
+    </string-array>
+    <string name="chat_waiting">Mesajlar bekleniyor</string>
+    <string name="chat_channel">Mesajlar</string>
+    <string name="chat_reply">Yanıtla</string>
+    <string name="chat_you">Siz</string>
+    <string name="chat_mute">Sessize al</string>
+    <string name="chat_unmute">Sesi aç</string>
+    <string name="chat_remove">Arkadaşlıktan çıkar</string>
+    <string name="chat_remove_ask">%1$s arkadaşlıktan çıkarılsın mı?</string>
+    <string name="chat_copied">Kopyalandı</string>
+    <string name="chat_sending">Gönderiliyor…</string>
+    <string name="chat_retry">Gönderilmedi. Yeniden denemek için dokunun</string>
+    <string name="chat_typing">%1$s yazıyor…</string>
+    <string name="chat_today">Bugün</string>
+    <string name="chat_yesterday">Dün</string>
+    <string name="chat_join">Katıl</string>
+    <string name="chat_join_ask">%1$s oyuncusuna katılınsın mı?</string>
+    <string name="chat_invite">Davet et</string>
+    <string name="chat_invite_play">Oyuna davet et</string>
+    <string name="chat_invited">Davet gönderildi</string>
+    <string name="chat_invitation">Bir oyuna davet</string>
+    <string name="chat_invitation_to">%1$s daveti</string>
+    <string name="chat_which_game">Hangi oyuna?</string>
+    <string name="chat_no_game">Henüz oyun oynanmadı</string>
+    <string name="chat_lets_play">%1$s oynayalım mı? %2$s</string>
+    <string name="chat_photo">Fotoğraf</string>
+    <string name="chat_sticker">Çıkartma</string>
+    <string name="chat_no_stickers">Çıkartmanız yok</string>
+    <string name="chat_save">Kaydet</string>
+    <string name="chat_saved">Resimlerinize kaydedildi</string>
+    <string name="chat_not_saved">Kaydedilemedi</string>
+    <string name="chat_game_running">Önce açık oyunu kapatın</string>
     <string name="steam_friends">Arkadaşlar</string>
     <string name="steam_mine">Benim</string>
     <string name="steam_voice">Sesli ve grup sohbetleri</string>
     <string name="steam_voice_on">Sesli sohbet sürüyor</string>
-    <string name="steam_voice_leave">Ayrıl</string>
     <string name="steam_no_microphone">Mikrofon olmadan konuşamazsınız</string>
     <string name="steam_call">Ara</string>
+    <string name="call_incoming">%1$s arıyor</string>
+    <string name="call_accept">Kabul et</string>
+    <string name="call_decline">Reddet</string>
+    <string name="call_ask">%1$s aransın mı?</string>
+    <string name="call_calling">Aranıyor…</string>
+    <string name="call_failed">Arama başlatılamadı</string>
+    <string name="call_mic">Mikrofon</string>
+    <string name="call_mic_off">Mikrofon kapalı</string>
+    <string name="call_mute">Mikrofonu kapat</string>
+    <string name="call_unmute">Mikrofonu aç</string>
+    <string name="call_speaker">Hoparlör</string>
+    <string name="call_speaker_off">Hoparlörü kapat</string>
+    <string name="call_end">Bitir</string>
+    <string name="call_voice_volume">Arkadaşın sesi</string>
+    <string name="call_game_volume">Oyun</string>
+    <string name="call_page">Steam sayfası</string>
+    <string name="call_channel">Aramalar</string>
     <string name="steam_pictures">Resimler ve çıkartmalar</string>
     <string name="steam_add_friend">Arkadaş ekle</string>
     <string name="steam_requests">Arkadaşlık istekleri</string>
@@ -378,6 +580,12 @@
     <string name="steam_preferences">Mağaza tercihleri</string>
     <string name="steam_family">Steam Ailesi</string>
     <string name="steam_support">Steam Destek</string>
+    <string name="web_leave">Uygulama dışında açılsın mı?\n%1$s</string>
+    <string name="web_open">Aç</string>
+    <string name="web_no_app">Bu telefonda bunu açacak bir şey yok</string>
+    <string name="web_download">%1$s indirilsin mi?</string>
+    <string name="web_downloaded">İndirilenler’e kaydedildi: %1$s</string>
+    <string name="web_download_failed">Dosya indirilemedi</string>
     <string name="steam_voice_title">Sesli sohbet</string>
     <string name="done">Bitti</string>
     <string name="edit_controls">Tuşları düzenle</string>
@@ -387,6 +595,9 @@
     <string name="pad_button">Ata</string>
     <string name="pad_add">Ekle</string>
     <string name="pad_layouts_title">Düzenler</string>
+    <string name="pad_replace">Değiştir</string>
+    <string name="pad_replace_question">Düzenin hazır bir düzenle değiştirilsin mi? Tuşların değişecek.</string>
+    <string name="pad_undo">Değişiklikleri geri al</string>
     <string-array name="pad_layouts">
         <item>Standart</item>
         <item>Büyük tuşlar</item>
@@ -425,7 +636,6 @@
         <item>▼</item>
     </string-array>
     <string name="key_space">Boşluk</string>
-    <string name="control_settings">Kontrol ayarları</string>
     <string name="stick_speed">Çubuk hassasiyeti</string>
     <string name="stick_speed_note">Yükseldikçe daha kısa hareket yeter</string>
     <string name="camera_speed">Kamera hızı</string>
@@ -450,5 +660,8 @@
     <string name="controller_buttons_note">Bağlı oyun kolunun tuşlarını değiştirin</string>
     <string name="usual">Standart</string>
     <string name="step_return">Oyuna dönülüyor…</string>
+    <string name="step_of">Adım %1$d / %2$d</string>
+    <string name="cancel_start">Başlatmayı iptal et</string>
+    <string name="cancel_start_question">Oyun başlatma iptal edilsin mi?</string>
     <string name="update_downloading">Güncelleme indiriliyor…</string>
 </resources>

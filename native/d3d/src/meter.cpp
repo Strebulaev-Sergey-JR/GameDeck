@@ -80,6 +80,9 @@ struct Long {
     uint32_t pipelines;
 } longest[3];
 std::string passesOf, drawsOf;
+struct Worked {
+    uint32_t micros, draws, passes, speed;
+} hardest;  // for the chip, of the frames since the figures were last written
 
 // ---- Writing them down ----
 // The storage may take seconds for a few words while it is busy with something else. No frame waits for that.
@@ -118,6 +121,17 @@ void keep(const Long& frame) {
 
 bool wanted() { return !place().empty(); }
 
+// How many seconds pass between two writings of the figures.
+static LONGLONG every() {
+    static const LONGLONG seconds = [] {
+        char value[8];
+        const DWORD length = GetEnvironmentVariableA("GAMEDECK_PACE_EVERY", value, sizeof value);
+        return LONGLONG(length && length < sizeof value ? std::max(std::atoi(value), 1) : 15);
+    }();
+    return seconds;
+}
+bool often() { return every() < 15; }
+
 bool stoppedSince(LONGLONG from) {
     // Whoever is the first to go on finds out.
     AcquireSRWLockExclusive(&beatLock);
@@ -134,6 +148,12 @@ bool stoppedSince(LONGLONG from) {
 void sampled(std::string passes) {
     AcquireSRWLockExclusive(&lock);
     passesOf = std::move(passes);
+    ReleaseSRWLockExclusive(&lock);
+}
+
+void worked(uint32_t micros, uint32_t draws, uint32_t passes, uint32_t speed) {
+    AcquireSRWLockExclusive(&lock);
+    if (micros > hardest.micros) hardest = {micros, draws, passes, speed};
     ReleaseSRWLockExclusive(&lock);
 }
 
@@ -178,12 +198,7 @@ void frame(uint32_t width, uint32_t height) {
     }
     if (!since) since = t;
     last = t;
-    static const LONGLONG every = [] {
-        char value[8];
-        const DWORD length = GetEnvironmentVariableA("GAMEDECK_PACE_EVERY", value, sizeof value);
-        return LONGLONG(length && length < sizeof value ? std::max(std::atoi(value), 1) : 15);
-    }();
-    if (t - since < every * second() || !frames) return ReleaseSRWLockExclusive(&lock);
+    if (t - since < every() * second() || !frames) return ReleaseSRWLockExclusive(&lock);
     static const std::string program = [] {
         char path[MAX_PATH] = {};
         GetModuleFileNameA(nullptr, path, sizeof path - 1);
@@ -211,6 +226,10 @@ void frame(uint32_t width, uint32_t height) {
     put("written", longestWrite);
     for (uint32_t n = 0; n < PARTS; n++) put(names[n], microsOf(n, partsOf[n]));
     for (uint32_t n = 0; n < NUMBERS; n++) put(counted[n], numbersOf[n]);
+    if (hardest.micros)
+        text += "hardest " + std::to_string(hardest.micros) + ":" + std::to_string(hardest.draws) + ":" + std::to_string(hardest.passes) + ":" +
+                std::to_string(hardest.speed) + " ";
+    hardest = {};
     // As "time:part=time:part=time,...", of the parts only those that matter.
     text += "worst ";
     for (const Long& l : longest) {

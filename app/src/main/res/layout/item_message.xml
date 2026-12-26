@@ -8,6 +8,14 @@
     android:paddingEnd="12dp"
     android:paddingBottom="3dp">
 
+    <TextView
+        android:id="@+id/message_day"
+        style="@style/Note"
+        android:layout_gravity="center_horizontal"
+        android:paddingTop="8dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/bubble"
         android:layout_width="wrap_content"
@@ -17,6 +25,15 @@
         android:paddingTop="7dp"
         android:paddingEnd="12dp"
         android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/message_from"
+            style="@style/Note"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:maxWidth="300dp"
+            android:textColor="?attr/accent"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/message_picture"
@@ -30,6 +47,29 @@
             android:id="@+id/message_text"
             style="@style/Body"
             android:maxWidth="300dp" />
+
+        <LinearLayout
+            android:id="@+id/message_invite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/message_invite_words"
+                style="@style/Body"
+                android:fontFamily="sans-serif-medium"
+                android:maxWidth="300dp" />
+
+            <Button
+                android:id="@+id/message_join"
+                style="@style/Secondary"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="4dp"
+                android:text="@string/chat_join" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/message_time"

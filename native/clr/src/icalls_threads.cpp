@@ -37,7 +37,7 @@ void work(void*) {
         guard.unlock();
         Object* thrown = nullptr;
         invoke(perform, nullptr, nullptr, &thrown);
-        if (thrown && !isInstance(thrown, known.threadAbort)) { unhandled(thrown); if (!threadsMayFail()) sys::endProcess(1); }
+        if (thrown && !isInstance(thrown, known.threadAbort)) { unhandled(thrown); if (!threadsMayFail()) endAtOnce(1); }
         guard.lock();
     }
     workers--;
@@ -184,7 +184,7 @@ const Internal all[] = {
     INTERNAL("System.Threading.Thread::GetCurrentThread_icall", (Object** to) -> void { store(to, currentThread()); }),
     INTERNAL("System.Exception::ReportUnhandledException", (Object* exception) -> void {
         unhandled(exception);
-        if (!threadsMayFail()) sys::endProcess(1);
+        if (!threadsMayFail()) endAtOnce(1);
     }),
     INTERNAL("System.Threading.Thread::ConstructInternalThread", (Object* thread) -> void { constructInternal(thread); }),
     INTERNAL("System.Threading.Thread::Thread_internal", (Object* thread, Object* start) -> bool { return startThread(thread, start); }),

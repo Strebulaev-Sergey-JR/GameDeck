@@ -26,18 +26,6 @@
         android:importantForAccessibility="no" />
 
     <ImageView
-        android:id="@+id/badge"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
-        android:layout_gravity="top|end"
-        android:layout_margin="6dp"
-        android:background="@drawable/bg_badge"
-        android:importantForAccessibility="no"
-        android:padding="5dp"
-        android:tint="?attr/onAccent"
-        android:visibility="gone" />
-
-    <ImageView
         android:id="@+id/star"
         android:layout_width="22dp"
         android:layout_height="22dp"
@@ -50,11 +38,37 @@
         android:tint="?attr/onAccent"
         android:visibility="gone" />
 
-    <ProgressBar
-        android:id="@+id/tile_bar"
-        style="@style/Bar"
+    <!-- What the game is doing on this phone, in words, with its bar under them. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_margin="8dp"
-        android:importantForAccessibility="no"
-        android:visibility="gone" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <TextView
+            android:id="@+id/badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_state"
+            android:drawablePadding="3dp"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxLines="2"
+            android:paddingStart="6dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="2dp"
+            android:textColor="?attr/onAccent"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/tile_bar"
+            style="@style/Bar"
+            android:layout_marginTop="4dp"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </LinearLayout>
 </app.gamedeck.PosterLayout>

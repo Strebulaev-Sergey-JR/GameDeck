@@ -14,13 +14,14 @@
     <string name="password">密码</string>
     <string name="sign_in">登录</string>
     <string name="back_to_qr">返回二维码</string>
+    <string name="password_promise">Deviant 不是 Valve 的应用。密码经过加密，只发送给 Steam，不会保存。在您退出登录前，手机上只保留账户名和 Steam 的登录密钥。</string>
     <string name="guard_approve">请在 Steam 应用中批准此次登录，然后回到这里。</string>
     <string name="guard_approve_or_code">请在 Steam 应用中批准，或输入 Steam 令牌验证码。</string>
     <string name="guard_code">请输入应用或邮件中的 Steam 令牌验证码。</string>
     <string name="guard_code_hint">Steam 令牌验证码</string>
     <string name="confirm">确认</string>
     <string name="sign_out">退出登录</string>
-    <string name="sign_out_question">要在这部手机上退出 Steam 吗？</string>
+    <string name="sign_out_question">要在此手机上退出 Steam 吗？已下载的游戏会保留。</string>
     <string name="error_password">账户名称或密码错误。</string>
     <string name="error_code">验证码无效，请使用当前的验证码。</string>
     <string name="error_rate_limit">尝试次数过多，请稍后再试。</string>
@@ -35,19 +36,36 @@
     <string name="tab_settings">设置</string>
     <string name="settings_app">应用</string>
     <string name="settings_phone">这部手机</string>
-    <string name="settings_games">游戏</string>
+    <string name="settings_diagnostics">诊断</string>
     <string name="signed_in">已登录 Steam</string>
     <string name="language">语言</string>
     <string name="language_phone">跟随手机</string>
     <string name="version_label">版本</string>
     <string name="free_space">游戏存储空间</string>
     <string name="phone_ready">具备运行游戏所需的条件</string>
+    <string name="phone_strong">性能强劲：大型游戏也很有希望运行</string>
+    <string name="phone_medium">性能中等：较旧、要求低的游戏最合适</string>
+    <string name="phone_light">性能一般：适合轻量和老游戏</string>
     <string name="phone_needs_arm64">游戏需要 64 位 ARM 手机</string>
     <string name="phone_other_graphics">实验性：游戏使用此芯片自带的图形驱动，测试不如骁龙充分</string>
     <string name="steam_client">打开 Windows 版 Steam</string>
     <string name="steam_client_note">一般用不到：需要 Steam 的游戏会自己启动它</string>
     <string name="windows_test">检查游戏能否启动</string>
     <string name="windows_test_note">简短测试。下载约 80 MB，占用 500 MB</string>
+    <string name="report_problem">报告问题</string>
+    <string name="send_report">发送报告</string>
+    <string name="report_intro">您的留言以及有关手机、游戏及其日志的报告将发送给 Deviant 开发者，仅开发者可见。无需任何账号。</string>
+    <string name="report_share_intro">请填写留言，然后选择将它和报告一起发送到哪里。</string>
+    <string name="report_message_hint">发生了什么？（选填）</string>
+    <string name="report_show">报告内容</string>
+    <string name="report_send">发送</string>
+    <string name="report_share">用其他方式发送</string>
+    <string name="report_sent">报告已发送，编号 %1$d。谢谢！</string>
+    <string name="report_failed">报告未发送。请检查网络后重试，或用其他方式发送。</string>
+    <string name="windows_test_question">测试会先下载 %1$s，约占用 500 MB 存储空间。</string>
+    <string name="windows_test_running">正在检查…</string>
+    <string name="windows_test_ok">一切正常</string>
+    <string name="windows_test_failed">发现问题</string>
     <string name="copy_report">复制报告</string>
     <string name="copied">已复制</string>
     <string name="screenshot">截图</string>
@@ -72,6 +90,31 @@
     <string name="stat_play_time">游戏时间</string>
     <string name="stat_last_played">上次游玩</string>
     <string name="never">从未</string>
+    <string name="achievements">成就</string>
+    <string name="achievements_count">%1$d / %2$d</string>
+    <string name="achievements_none">此游戏没有 Steam 成就。</string>
+    <string name="achievements_loading">正在询问 Steam…</string>
+    <string name="achievements_offline">无法从 Steam 获取成就。请检查网络。</string>
+    <string name="achievement_hidden">隐藏成就</string>
+    <string name="achievement_done">已解锁</string>
+    <string name="achievement_got">解锁于 %1$s</string>
+    <string name="cloud_sent">已保存到云端 · %1$s</string>
+    <string name="cloud_waiting">部分存档尚未上传到云端</string>
+    <string name="saves_differ">存档不一致：请选择保留哪份</string>
+    <string name="saves_question">本机和 Steam 云中的存档都有改动。要保留哪一份？另一份会另行保存，可以找回。\n\n本机：%1$s\n云端：%2$s</string>
+    <string name="saves_phone">保留本机</string>
+    <string name="saves_cloud">保留云端</string>
+    <string name="saves_later">稍后决定</string>
+    <string name="saves_applying">正在更换存档…</string>
+    <string name="saves_pending">连上 Steam 后将应用您的选择</string>
+    <string name="saves_not_moved">无法更换存档。请关闭正在运行的游戏后重试。</string>
+    <string name="saves_not_fetched">无法从云端获取存档。请检查网络后重新启动游戏。</string>
+    <string name="saves_previous">找回之前的存档</string>
+    <string name="saves_previous_note">另存于 %1$s</string>
+    <string name="saves_previous_question">要找回 %1$s 另存的存档吗？当前存档将改为另行保存。</string>
+    <string name="saves_previous_do">找回</string>
+    <string name="saves_channel">云存档</string>
+    <string name="saves_notice">存档与云端不一致。请选择保留哪份。</string>
     <string name="hours_short">%1$d 小时</string>
     <string name="minutes_short">%1$d 分钟</string>
     <string name="play">开始游戏</string>
@@ -81,25 +124,55 @@
     <string name="delete">删除</string>
     <string name="delete_game">从手机中删除</string>
     <string name="delete_game_question">要删除 %1$s 的已下载文件吗？</string>
+    <string name="delete_frees">将释放 %1$s。</string>
+    <string name="delete_keeps">存档和游戏生成的其他文件（%1$s）会保留在手机上，重新下载后恢复。</string>
+    <string name="delete_all">全部删除</string>
     <string name="metered_question">当前是按流量计费的网络。游戏通常有很多 GB。仍要下载吗？</string>
+    <string name="metered_question_size">当前网络按流量计费，将下载 %1$s。仍要下载吗？</string>
+    <string name="wifi_gone">Wi-Fi 已断开。用移动数据下载 %1$s 吗？</string>
+    <string name="wifi_gone_size">Wi-Fi 已断开。用移动数据下载 %1$s 吗？还剩 %2$s。</string>
+    <string name="notify_question">游戏下载完成或下载失败时，Deviant 可以通知您。Android 将请求通知权限。</string>
+    <string name="notify_allow">继续</string>
     <string name="downloads">下载</string>
+    <string name="downloading">正在下载</string>
     <string name="download_preparing">正在向 Steam 请求文件列表…</string>
+    <string name="size_checking">正在查询大小…</string>
+    <string name="size_note">占用 %1$s · 剩余 %2$s</string>
+    <string name="warn_room">可用空间不足。</string>
     <string name="download_progress">%1$s / %2$s</string>
+    <string name="time_left">剩余 %1$s</string>
     <string name="percent">%1$d%%</string>
     <string name="download_paused">已暂停</string>
+    <string name="download_waiting">等待 Wi-Fi</string>
+    <string name="use_mobile_data">使用移动数据</string>
     <string name="download_done">已下载</string>
-    <string name="download_busy">正在下载 %1$s。暂停后才能开始另一个。</string>
+    <string name="download_ready">游戏已下载</string>
+    <string name="download_finished">已完成的下载</string>
+    <string name="download_held">游戏期间下载已暂停，结束后继续。</string>
+    <string name="download_held_name">%1$s：游戏期间下载已暂停</string>
+    <string name="download_during_games">游戏时也继续下载</string>
+    <string name="download_busy">正在下载 %1$s。</string>
+    <string name="queue_add">加入队列</string>
+    <string name="queue_remove">移出队列</string>
+    <string name="queued">排队中</string>
+    <string name="queue_more">队列中：%1$d</string>
     <string name="error_space">空间不足。请腾出 %1$s 后重试。</string>
     <string name="error_not_available">Steam 未向此账户提供该游戏的 Windows 版本。</string>
     <string name="error_download">下载失败，请重试。</string>
     <string name="error_web_session">Steam 不再接受已保存的登录。请在设置中退出后重新登录。</string>
-    <string name="anti_cheat_warning">%1$s 受 %2$s 保护。它会查找任何不像普通电脑的东西，而手机正是如此。游戏可能无法启动，联机游玩可能导致你的 Steam 账户在该游戏中被封禁。</string>
+    <string name="session_refused">Steam 不再接受已保存的登录。</string>
+    <string name="sign_in_again">重新登录</string>
+    <string name="anti_cheat_warning">联机游玩可能导致你的 Steam 账户在 %1$s 中被封禁。该游戏受 %2$s 保护，它可能把手机当作被篡改的电脑，游戏可能无法启动。</string>
+    <string name="warn_memory">电脑上需要 %1$d GB 内存。本机有 %2$d GB，其中一部分被 Android 占用。游戏可能会闪退。</string>
+    <string name="warn_direct3d12">使用 Direct3D 12。这类游戏在手机上经常无法启动。</string>
     <string name="play_anyway">仍然开始</string>
     <string name="launch_settings">启动设置</string>
     <string name="group_picture">画面</string>
     <string name="group_controls">操作</string>
-    <string name="group_speed">速度与稳定</string>
+    <string name="group_speed">性能</string>
     <string name="group_start">游戏启动（高级）</string>
+    <string name="group_compat">兼容性</string>
+    <string name="compat_warning">仅当游戏无法运行时才更改</string>
     <string name="option_screen">分辨率</string>
     <string name="option_screen_note">越不清晰运行越快</string>
     <string name="option_frame_limit">帧率上限</string>
@@ -130,12 +203,23 @@
     <string name="option_fast_sync_note">游戏卡死时关闭</string>
     <string name="option_program">可执行文件</string>
     <string name="option_arguments">启动参数</string>
-    <string name="option_steam">随游戏启动 Steam</string>
-    <string name="option_steam_note">游戏提示 Steam 未运行时开启</string>
+    <string name="option_steam">游戏内 Steam 功能</string>
+    <string name="option_steam_note">成就、云存档、联机游玩</string>
     <string name="reset">Reset</string>
     <string name="option_reset">恢复默认</string>
     <string name="option_reset_question">要恢复此游戏的所有启动设置吗？</string>
+    <string name="advanced">高级</string>
+    <string name="advanced_note">其他全部：画面、操作、兼容性、启动</string>
+    <string name="auto_is">自动（%1$s）</string>
+    <string name="switched_off">出错后已改用另一个选项</string>
+    <string name="restore">恢复</string>
+    <string name="valve_client">Steam 客户端</string>
+    <string name="arguments_hint">例如：-windowed -novid</string>
     <string name="option_update">检查新版本</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_none">没有更新。</string>
+    <string name="update_repair">校验文件</string>
+    <string name="update_size">更新：%1$s</string>
     <string name="automatic">自动</string>
     <string name="none">无</string>
     <string name="on">开</string>
@@ -159,15 +243,25 @@
     <string name="plays_elsewhere">您的账户正在其他设备上玩游戏。请先在那里关闭游戏。</string>
     <string name="closing">正在关闭游戏…</string>
     <string name="no_program">在此游戏中没有找到 Windows 程序。请在启动设置中选择一个。</string>
-    <string name="ended_early">Windows 在显示任何内容之前就停止了（代码 %1$d）。</string>
+    <string name="ended_early">游戏还没显示任何内容就关闭了。请重新启动；如果再次发生，请更改启动设置或发送报告。</string>
+    <string name="failed_space">手机空间不足。请释放几 GB 后重新启动。</string>
+    <string name="failed_network">无法连接服务器。请检查网络后重新启动。</string>
+    <string name="failed_other">无法完成启动准备。请重新启动游戏；如果再次发生，请发送报告。</string>
     <string name="game_failed">游戏未能启动</string>
     <string name="details">详细信息</string>
+    <string name="hide_details">隐藏详情</string>
     <string name="close">关闭</string>
-    <string name="closed_early">%1$s 已关闭。如果是它自己关闭的，请复制报告以了解原因。</string>
+    <string name="closed_early">%1$s 已关闭。如果是它自己关闭的，请发送报告。</string>
+    <string name="play_again">重新启动</string>
     <string name="game_menu">游戏菜单</string>
     <string name="resume_game">返回游戏</string>
+    <string name="game_chat">好友与聊天</string>
+    <string name="game_guides">指南</string>
+    <string name="game_minimise">最小化游戏</string>
+    <string name="game_return">%1$s · 返回游戏</string>
     <string name="keyboard">键盘</string>
     <string name="quit_game">退出游戏</string>
+    <string name="quit_question">要退出游戏吗？未保存的进度将丢失。</string>
     <string-array name="texture_sizes">
         <item>自动</item>
         <item>高</item>
@@ -192,7 +286,7 @@
         <item>800×600</item>
     </string-array>
     <string-array name="frame_limits">
-        <item>不限</item>
+        <item>与游戏一致</item>
         <item>跟随屏幕</item>
         <item>60</item>
         <item>30</item>
@@ -242,9 +336,14 @@
     <string name="version_note">点按检查更新</string>
     <string name="checking_updates">正在检查更新…</string>
     <string name="up_to_date">已是最新版本</string>
-    <string name="update_ready">更新已下载，请点“更新应用”</string>
+    <string name="update_facts">版本 %1$s\n下载大小：%2$s</string>
+    <string name="update_new">更新内容</string>
+    <string name="install">安装</string>
+    <string name="open_settings">打开设置</string>
+    <string name="install_permission">安装 Deviant 的更新需要您在 Android 中授权。请在下一个界面开启权限，返回后再次点按更新按钮。</string>
     <string name="phone_details">你的手机</string>
-    <string name="free_space_note">存放下载游戏的空间（不是运行内存）。点按清理</string>
+    <string name="free_space_note">查看每款游戏占用的空间</string>
+    <string name="storage_android">Android 存储设置</string>
     <string name="free_of">可用 %1$s，共 %2$s</string>
     <string name="phone_facts">型号：%1$s\n处理器：%2$s\n运行内存（游戏时使用）：%3$s\nAndroid：%4$s\n\n%5$s</string>
     <string name="group_preset">快速设置</string>
@@ -279,7 +378,7 @@
         <item>适合老游戏</item>
     </string-array>
     <string-array name="frame_limit_notes">
-        <item>由游戏决定</item>
+        <item>帧率由游戏决定</item>
         <item>屏幕能显示多少就多少</item>
         <item>流畅</item>
         <item>最省电</item>
@@ -316,6 +415,16 @@
     <string name="steam_community">社区</string>
     <string name="steam_chat">聊天</string>
     <string name="steam_search_hint">搜索商店</string>
+    <string name="steam_catalogue">全部游戏</string>
+    <string name="steam_show_all">查看全部</string>
+    <string name="steam_price">价格</string>
+    <string name="steam_on_sale">特惠中</string>
+    <string name="steam_genre_any">全部类型</string>
+    <string name="steam_more_results">显示更多</string>
+    <string name="steam_recent">最近搜索</string>
+    <string name="steam_clear">清除</string>
+    <string name="steam_sort">排序</string>
+    <string name="steam_needs_pc">此操作需要电脑上的 Steam 客户端</string>
     <string name="steam_cart">购物车</string>
     <string name="steam_more">更多</string>
     <string name="steam_notifications">通知</string>
@@ -325,16 +434,43 @@
     <string name="steam_account">账户</string>
     <string name="store_free">免费</string>
     <string name="store_buy">在 Steam 网站购买</string>
+    <string name="store_device">这是设备，不是游戏</string>
+    <string name="cart_add">加入购物车</string>
+    <string name="cart_open">已在购物车 · 打开</string>
+    <string name="cart_failed">无法添加。请在商店页面添加。</string>
     <string name="wish_add">添加至愿望单</string>
     <string name="wish_remove">从愿望单移除</string>
+    <string name="wish_order">我的顺序</string>
+    <string name="wish_cheap">价格从低到高</string>
+    <string name="wish_dear">价格从高到低</string>
+    <string name="wish_remove_question">从愿望单中移除%1$s？</string>
     <string name="in_library">已在库中</string>
+    <string name="product_downloading">下载中…</string>
+    <string name="fit_yes">可以运行</string>
+    <string name="fit_slow">可能卡顿</string>
+    <string name="fit_no">无法运行</string>
+    <string name="fit_unknown">未经验证</string>
+    <string name="fit_ran">已在本机运行过。</string>
+    <string name="fit_never">尚未在本机启动过。</string>
+    <string name="fit_windows">没有 Windows 版本，而这里只能运行该版本。</string>
+    <string name="fit_vr">需要 VR 头显。</string>
+    <string name="fit_memory">需要 %1$d GB 内存，本机为 %2$d GB。</string>
+    <string name="fit_twelve">需要 Direct3D 12，此图形芯片可能无法胜任。</string>
+    <string name="fit_weak_graphics">需要 Direct3D %1$d，对此图形芯片负担较重。</string>
+    <string name="fit_guard">受 %1$s 保护：可能无法启动，在线游玩可能导致账号被封。</string>
     <string name="game_about">关于这款游戏</string>
     <string name="game_developer">开发者</string>
     <string name="game_publisher">发行商</string>
     <string name="game_released">发行日期</string>
     <string name="game_genres">类型</string>
     <string name="game_requirements">系统需求</string>
-    <string name="game_full_page">在 Steam 上查看完整页面</string>
+    <string name="game_languages">语言</string>
+    <string name="game_reviews">评测</string>
+    <string name="game_all_reviews">全部评测</string>
+    <string name="review_up">推荐</string>
+    <string name="review_down">不推荐</string>
+    <string name="video_failed">视频无法播放</string>
+    <string name="game_full_page">在网站上打开</string>
     <string name="game_discuss">讨论与指南</string>
     <string name="search_none">没有找到任何内容</string>
     <string name="wishlist_empty">您的愿望单是空的</string>
@@ -346,14 +482,80 @@
     <string name="chat_offline">离线</string>
     <string name="chat_playing">正在玩：%1$s</string>
     <string name="chat_no_messages">还没有消息</string>
-    <string name="chat_not_sent">消息未发送</string>
+    <string name="chat_search">搜索</string>
+    <string name="chat_not_found">未找到任何内容</string>
+    <string name="chat_section_playing">游戏中</string>
+    <string name="chat_section_groups">群聊</string>
+    <string name="chat_invisible">隐身</string>
+    <string name="chat_status">状态</string>
+    <string name="chat_notify">消息通知</string>
+    <string name="chat_notify_note">保持连接，会稍微多耗一些电量</string>
+    <string name="chat_popups">在游戏上显示消息</string>
+    <string name="chat_voice_input">语音输入</string>
+    <string name="chat_listening">正在听…</string>
+    <string name="chat_no_speech">语音输入失败</string>
+    <string-array name="chat_quick">
+        <item>好的</item>
+        <item>不行</item>
+        <item>OK</item>
+        <item>在游戏中，稍后聊</item>
+        <item>等一分钟</item>
+        <item>一起玩？</item>
+    </string-array>
+    <string name="chat_waiting">正在等待消息</string>
+    <string name="chat_channel">消息</string>
+    <string name="chat_reply">回复</string>
+    <string name="chat_you">我</string>
+    <string name="chat_mute">静音</string>
+    <string name="chat_unmute">取消静音</string>
+    <string name="chat_remove">删除好友</string>
+    <string name="chat_remove_ask">要将 %1$s 从好友中删除吗？</string>
+    <string name="chat_copied">已复制</string>
+    <string name="chat_sending">发送中…</string>
+    <string name="chat_retry">未发送。点按重试</string>
+    <string name="chat_typing">%1$s 正在输入…</string>
+    <string name="chat_today">今天</string>
+    <string name="chat_yesterday">昨天</string>
+    <string name="chat_join">加入</string>
+    <string name="chat_join_ask">要加入 %1$s 吗？</string>
+    <string name="chat_invite">邀请</string>
+    <string name="chat_invite_play">邀请一起玩</string>
+    <string name="chat_invited">邀请已发送</string>
+    <string name="chat_invitation">游戏邀请</string>
+    <string name="chat_invitation_to">%1$s 邀请</string>
+    <string name="chat_which_game">邀请玩哪个游戏？</string>
+    <string name="chat_no_game">还没有玩过任何游戏</string>
+    <string name="chat_lets_play">一起玩 %1$s 吗？%2$s</string>
+    <string name="chat_photo">照片</string>
+    <string name="chat_sticker">贴纸</string>
+    <string name="chat_no_stickers">您没有贴纸</string>
+    <string name="chat_save">保存</string>
+    <string name="chat_saved">已保存到您的图片</string>
+    <string name="chat_not_saved">无法保存</string>
+    <string name="chat_game_running">请先关闭正在运行的游戏</string>
     <string name="steam_friends">好友</string>
     <string name="steam_mine">我的</string>
     <string name="steam_voice">语音和群组聊天</string>
     <string name="steam_voice_on">语音聊天进行中</string>
-    <string name="steam_voice_leave">退出</string>
     <string name="steam_no_microphone">没有麦克风权限无法通话</string>
     <string name="steam_call">通话</string>
+    <string name="call_incoming">%1$s 来电</string>
+    <string name="call_accept">接听</string>
+    <string name="call_decline">拒绝</string>
+    <string name="call_ask">呼叫 %1$s？</string>
+    <string name="call_calling">正在呼叫…</string>
+    <string name="call_failed">无法发起通话</string>
+    <string name="call_mic">麦克风</string>
+    <string name="call_mic_off">麦克风已关</string>
+    <string name="call_mute">关闭麦克风</string>
+    <string name="call_unmute">打开麦克风</string>
+    <string name="call_speaker">扬声器</string>
+    <string name="call_speaker_off">关闭扬声器</string>
+    <string name="call_end">结束通话</string>
+    <string name="call_voice_volume">好友音量</string>
+    <string name="call_game_volume">游戏</string>
+    <string name="call_page">Steam 页面</string>
+    <string name="call_channel">通话</string>
     <string name="steam_pictures">图片和贴纸</string>
     <string name="steam_add_friend">添加好友</string>
     <string name="steam_requests">好友请求</string>
@@ -378,6 +580,12 @@
     <string name="steam_preferences">商店偏好设置</string>
     <string name="steam_family">Steam 家庭</string>
     <string name="steam_support">Steam 客服</string>
+    <string name="web_leave">在应用外打开？\n%1$s</string>
+    <string name="web_open">打开</string>
+    <string name="web_no_app">本机没有可打开它的应用</string>
+    <string name="web_download">下载 %1$s？</string>
+    <string name="web_downloaded">已保存到“下载”：%1$s</string>
+    <string name="web_download_failed">无法下载文件</string>
     <string name="steam_voice_title">语音聊天</string>
     <string name="done">完成</string>
     <string name="edit_controls">编辑按键</string>
@@ -387,6 +595,9 @@
     <string name="pad_button">设置按键</string>
     <string name="pad_add">添加</string>
     <string name="pad_layouts_title">布局</string>
+    <string name="pad_replace">替换</string>
+    <string name="pad_replace_question">要用预设布局替换你的布局吗？按键将会改变。</string>
+    <string name="pad_undo">撤销更改</string>
     <string-array name="pad_layouts">
         <item>标准</item>
         <item>大按键</item>
@@ -425,7 +636,6 @@
         <item>▼</item>
     </string-array>
     <string name="key_space">空格</string>
-    <string name="control_settings">操作设置</string>
     <string name="stick_speed">摇杆灵敏度</string>
     <string name="stick_speed_note">越高，所需移动越短</string>
     <string name="camera_speed">视角速度</string>
@@ -450,5 +660,8 @@
     <string name="controller_buttons_note">更改已连接手柄的按键</string>
     <string name="usual">标准</string>
     <string name="step_return">正在返回游戏…</string>
+    <string name="step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="cancel_start">取消启动</string>
+    <string name="cancel_start_question">要取消启动游戏吗？</string>
     <string name="update_downloading">正在下载更新…</string>
 </resources>

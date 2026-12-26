@@ -105,4 +105,16 @@
 
         <Button android:id="@+id/pad_delete" style="@style/PadAction" android:layout_marginStart="6dp" android:text="@string/delete" />
     </LinearLayout>
+
+    <!-- There only once something has been changed. -->
+    <Button
+        android:id="@+id/pad_undo"
+        style="@style/Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginTop="6dp"
+        android:maxLines="1"
+        android:text="@string/pad_undo"
+        android:textSize="14sp"
+        android:visibility="gone" />
 </LinearLayout>

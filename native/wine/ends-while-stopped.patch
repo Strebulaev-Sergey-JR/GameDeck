@@ -1,0 +1,34 @@
+A program that ends itself by TerminateProcess ends, also while another of its threads has it stopped.
+
+Garbage collectors stop the threads of a program for a moment. If the one that ends the program is
+stopped just then, the server has already ended the one that would have let it go on, and the program
+stayed for ever. Windows always ends it. ExitProcess is left alone: there Windows hangs as well.
+
+--- a/dlls/ntdll/unix/process.c
++++ b/dlls/ntdll/unix/process.c
+@@ -1006,6 +1006,7 @@
+ {
+     unsigned int ret;
+     BOOL self;
++    sigset_t old_set;
+ 
+     TRACE("handle %p, exit_code %d, process_exiting %d.\n", handle, (int)exit_code, process_exiting);
+ 
+@@ -1020,6 +1021,9 @@
+         terminate_process_exit_code = exit_code;
+     }
+ 
++    /* A program that ends itself this way never comes back to its own code. So it must not wait there
++     * for a thread that has stopped it, as that one is gone. */
++    if (handle) pthread_sigmask( SIG_BLOCK, &server_block_set, &old_set );
+     SERVER_START_REQ( terminate_process )
+     {
+         req->handle    = wine_server_obj_handle( handle );
+@@ -1036,6 +1040,7 @@
+         else if (process_exiting) exit_process( exit_code );
+         else abort_process( exit_code );
+     }
++    if (handle) pthread_sigmask( SIG_SETMASK, &old_set, NULL );
+     return ret;
+ }
+ 

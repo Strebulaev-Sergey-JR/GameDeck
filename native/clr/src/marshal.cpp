@@ -546,7 +546,8 @@ static Value argument(Importer& to, const Importer::Level& own, size_t n) {
 }
 
 void Importer::callOutside(Sig* sig, std::vector<Value>& arguments, Ins* target) {
-    // Code out there keeps no chain of frames, so where it was called from is written down.
+    // Code out there keeps no chain of frames, so where it was called from is written down. Only this
+    // thread reads that, or one that has stopped it, so nothing has to be waited for.
     static Place place{Place::Integer, THREAD_REGISTER, M::I64, 0, 0};
     Block* const first = c.blocks[0];
     Ins* const thread = c.make(Op::Param, K::I64);
@@ -561,12 +562,12 @@ void Importer::callOutside(Sig* sig, std::vector<Value>& arguments, Ins* target)
     Ins* const before = load(M::I64, thread, offsetof(Thread, out), &alias, 0);
     store(M::I64, slotAddress(crossing), offsetof(Crossing, before), before, nullptr, 0);
     store(M::I64, slotAddress(crossing), offsetof(Crossing, frame), slotAddress(frame), nullptr, 0);
-    store(M::I64, thread, offsetof(Thread, out), slotAddress(crossing), &alias, ORDERED);
+    store(M::I64, thread, offsetof(Thread, out), slotAddress(crossing), &alias, 0);
     CallInfo* const info = c.newCall();
     info->managed = false;
     info->how = sys::foreignCall() ? CallInfo::Foreign : CallInfo::Pointer;
     emitCall(info, sys::foreignCall() ? foreignShape(sig) : shapeOf(sig, nullptr), sig->ret, arguments, target);
-    store(M::I64, thread, offsetof(Thread, out), before, &alias, ORDERED);
+    store(M::I64, thread, offsetof(Thread, out), before, &alias, 0);
 }
 
 namespace {

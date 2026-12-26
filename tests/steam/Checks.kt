@@ -274,16 +274,32 @@ private fun sync(folder: File) {
     fresh().sync(cloud) { true }
     same("from another machine", here(), mapOf("three.sav" to "c", "two.sav" to "b3"))
 
+    val notes = File(folder, "notes")
     cloud.has("two.sav", "theirs", 4000)
     play("two.sav", "mine", 5000)
+    same("changed on both: nothing moves", fresh().sync(cloud) { true }, false)
+    same("not even without an answer", fresh().sync(cloud) { true }, false)
+    same("both stay as they are", here()["two.sav"] to there(cloud)["two.sav"], "mine" to "theirs")
+    same("the question says when", SaveSync.clash(notes)?.let { it.mineTime to it.theirTime }, 5000L to 4000L)
+    SaveSync.choose(notes, kept, mine = true)
     fresh().sync(cloud) { true }
-    same("the newer one is here", there(cloud)["two.sav"], "mine")
-    same("the older one is kept", "theirs" in keptNow(), true)
+    same("the phone's were chosen", there(cloud)["two.sav"], "mine")
+    same("the other is kept", "theirs" in keptNow(), true)
+    same("nothing left to ask", SaveSync.clash(notes), null)
+    fresh().putBack()
+    same("and can be brought back", here()["two.sav"], "theirs")
+    fresh().sync(cloud) { true }
+    same("to the cloud as well", there(cloud)["two.sav"], "theirs")
     cloud.has("two.sav", "theirs again", 7000)
     play("two.sav", "mine again", 6000)
     fresh().sync(cloud) { true }
-    same("the newer one is there", here()["two.sav"], "theirs again")
-    same("this one is kept too", "mine again" in keptNow(), true)
+    SaveSync.choose(notes, kept, mine = false)
+    play("two.sav", "mine later", 7500)
+    same("an answer is not for what came after it", fresh().sync(cloud) { true }, false)
+    SaveSync.choose(notes, kept, mine = false)
+    fresh().sync(cloud) { true }
+    same("the cloud's were chosen", here()["two.sav"], "theirs again")
+    same("this one is kept too", "mine later" in keptNow(), true)
 
     play("big.sav", "x".repeat(50), 8000)
     same("more than there is room for", fails(cloud, room = 40), "The saves do not fit in Steam's cloud")
@@ -295,8 +311,10 @@ private fun sync(folder: File) {
     same("but not without a copy", "c" in keptNow(), true)
     File(folder, "notes").delete()
     cloud.has("two.sav", "somewhere else", 9000)
+    same("without a memory it is asked too", fresh().sync(cloud) { true }, false)
+    SaveSync.choose(notes, kept, mine = false)
     fresh().sync(cloud) { true }
-    same("without a memory the newer one", here()["two.sav"], "somewhere else")
+    same("and the answer done", here()["two.sav"], "somewhere else")
     same("and the other is kept", "theirs again" in keptNow(), true)
 }
 

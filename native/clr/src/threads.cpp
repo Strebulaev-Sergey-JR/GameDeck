@@ -99,7 +99,7 @@ void runThread(void* argument) {
     invoke(run, start, arguments, &thrown);
     if (thrown && !isInstance(thrown, known.threadAbort)) {
         unhandled(thrown);
-        if (!threadsMayFail()) sys::endProcess(1);
+        if (!threadsMayFail()) endAtOnce(1);
     }
     detach(thread);
 }

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="24dp">
+
+        <TextView
+            android:id="@+id/report_intro"
+            style="@style/Note"
+            android:layout_width="match_parent" />
+
+        <EditText
+            android:id="@+id/report_message"
+            style="@style/Field"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="@string/report_message_hint"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="4000"
+            android:maxLines="6"
+            android:minLines="3"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp" />
+
+        <TextView
+            android:id="@+id/report_status"
+            style="@style/Note"
+            android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/caution"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/report_show"
+            style="@style/Secondary"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:enabled="false"
+            android:text="@string/report_show" />
+
+        <TextView
+            android:id="@+id/report_text"
+            style="@style/Note"
+            android:layout_width="match_parent"
+            android:layout_marginTop="12dp"
+            android:textIsSelectable="true"
+            android:textSize="11sp"
+            android:typeface="monospace"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

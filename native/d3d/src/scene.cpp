@@ -142,20 +142,29 @@ void Scene::shows(VkExtent2D screen, uint32_t period, uint32_t game) {
     period_ = std::max(period, 1000u);
     game_ = game;
     if (same(screen, screen_)) return;
-    screen_ = screen;
+    screen_ = whole_ = screen;
+    resize();
+}
+
+void Scene::laid(VkExtent2D picture) {
+    // Much smaller than that it is a part of what is shown, such as a sign, and larger it is no picture of the game's.
+    const bool part = picture.width > screen_.width || picture.height > screen_.height ||
+                      uint64_t(picture.width) * picture.height * 2 < uint64_t(screen_.width) * screen_.height;
+    if (part || same(picture, whole_)) return;
+    whole_ = picture;
     resize();
 }
 
 void Scene::resize() {
     // Even numbers, as many things games do go by halves.
     auto side = [&](uint32_t whole) { return std::min(whole, std::max(2u, uint32_t(std::lround(float(whole) * Level::SIDES[level_] / 2)) * 2)); };
-    size_ = level_ ? VkExtent2D{side(screen_.width), side(screen_.height)} : screen_;
+    size_ = level_ ? VkExtent2D{side(whole_.width), side(whole_.height)} : whole_;
 }
 
 bool Scene::grows(const Image& i) {
     if (i.unfit || i.plain || i.shares || i.shared || i.desc.mips != 1 || i.desc.layers != 1 || i.desc.depth != 1 ||
         i.desc.dimension != D3D11_RESOURCE_DIMENSION_TEXTURE2D || (i.desc.bind & D3D11_BIND_UNORDERED_ACCESS) || i.format.block != 1 || i.format.planar ||
-        i.desc.width != screen_.width || i.desc.height != screen_.height || (!i.depth && i.format.numbers != Format::Fraction))
+        i.desc.width != whole_.width || i.desc.height != whole_.height || (!i.depth && i.format.numbers != Format::Fraction))
         return false;
     const VkFormat format = i.keptAs();
     auto [at, fresh] = usable_.try_emplace(format, false);

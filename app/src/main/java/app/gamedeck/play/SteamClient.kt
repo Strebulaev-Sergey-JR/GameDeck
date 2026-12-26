@@ -42,14 +42,15 @@ object SteamClient {
      * processor, and Valve no longer updates that one.
      */
     fun install(context: Context, wine: Wine, step: (String) -> Unit) {
-        if (installed(wine)) return
+        val archive = File(context.cacheDir, "steam.zip")
+        // The archive goes only once all of it is unpacked: one still there means that was cut off.
+        if (installed(wine) && !archive.exists()) return
         step(context.getString(R.string.step_steam_download))
         val manifest = read("$SERVER/steam_client_win64")
         // The package's own name and checksum are the last ones in its block, after those of its variants.
         val block = manifest.substringAfter("\"steam_win64\"", "")
         fun last(key: String) = Regex("\"$key\"\\s+\"([^\"]+)\"").findAll(block).lastOrNull()?.groupValues?.get(1)
             ?: throw IOException("Valve's list of Steam files has changed")
-        val archive = File(context.cacheDir, "steam.zip")
         download("$SERVER/${last("file")}", archive)
         if (sha256(archive) != last("sha2")) throw IOException("The Steam download is damaged")
         step(context.getString(R.string.step_steam_install))

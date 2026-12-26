@@ -152,6 +152,8 @@ void addEphemerons(Array* array);
 void stopWorld();                                          // all threads but this one, until startWorld
 void startWorld();
 void stopForGood();                                        // at the end: threads of the program that run its code
+void collectNoMore();                                      // returns once nobody is at it
+[[noreturn]] void endAtOnce(int code);                     // the program, whatever still runs
 void eachHeld(const std::function<void(Object*)>& each);   // what strong handles hold
 void eachStatics(const std::function<void(u8* at, Class* cls)>& each);  // fields of classes that hold references
 extern Object* tombstone;                                  // stands for a key that is gone

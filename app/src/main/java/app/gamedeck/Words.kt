@@ -18,6 +18,21 @@ fun Context.playedAndWhen(game: Game): String =
 
 fun Context.size(bytes: Long): String = Formatter.formatShortFileSize(this, bytes)
 
+/** How long something still takes, or null while that cannot be told. */
+fun Context.timeLeft(seconds: Long): String? {
+    if (seconds <= 0) return null
+    val minutes = ((seconds + 59) / 60).toInt()
+    // Hours are said whole, so the nearest one.
+    return getString(R.string.time_left, playTime(if (minutes < 60) minutes else minutes + 30))
+}
+
+/** How far a download is, in bytes and in time. */
+fun Context.progressWords(download: Download): String =
+    listOfNotNull(
+        getString(R.string.download_progress, size(download.done), size(download.total)),
+        timeLeft(download.left).takeIf { download.running },
+    ).joinToString(" · ")
+
 val Download.permille get() = if (total > 0) (done * 1000 / total).toInt() else 0
 
 fun Context.percent(download: Download): String =

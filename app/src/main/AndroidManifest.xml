@@ -17,6 +17,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Dictating an answer in the chat over a game asks the phone's speech recogniser. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:appCategory="game"
@@ -25,6 +32,8 @@
         android:localeConfig="@xml/languages"
         android:theme="@style/Theme.GameDeck"
         tools:targetApi="33">
+
+        <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode_config" />
 
         <activity
             android:name=".SignInActivity"
@@ -238,6 +247,15 @@
             android:name=".DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".steam.ChatWatch"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps Steam's chat connected to tell of friends' messages, while the player wants that" />
+        </service>
 
         <service
             android:name=".steam.Voice"

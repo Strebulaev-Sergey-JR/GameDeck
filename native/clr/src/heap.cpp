@@ -1,6 +1,8 @@
 // Memory for objects. Nothing ever moves, because the player holds bare addresses. What is alive
-// is found while the program runs on: it only stands still twice for a moment, once to agree that
-// marking has begun and once to look at what the stacks hold.
+// is found while the program runs on: it only stands still for a few moments, to agree that marking
+// has begun and to look at what the stacks hold. A player that does not ask for steps
+// may store references without telling. With that one everything alive is read once more, in the
+// order of the memory and by several threads, while it stands still for the last time.
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
@@ -16,7 +18,7 @@ void (*onCollection)(int stage);
 namespace {
 
 constexpr u32 BLOCK = 16 << 10, GRANULES = BLOCK / 16;
-enum Kind : u8 { FREE, SMALL, LARGE, REST, DIRTY };  // DIRTY: free, with what was in it
+enum Kind : u8 { FREE, SMALL, LARGE, REST, DIRTY, LEAVING };  // DIRTY: free, with what was in it. LEAVING: free soon
 bool isFree(u8 kind) { return kind == FREE || kind == DIRTY; }
 
 struct Block {
@@ -36,19 +38,30 @@ u32 blockCount, highest, lowestFree;
 u32 epoch = 1;
 
 std::mutex heapLock;
+std::atomic<u32> wanting;                   // threads of the program that wait for it
 std::vector<u32> partly[2][SIZE_CLASSES];  // blocks with room that nobody uses
 std::atomic<u64> used, allocated;          // bytes: after the last collection, and since then
-std::atomic<u64> threshold{16 << 20};
+// What may be allocated until the next collection begins, until the program is slowed down because that
+// one takes too long, and until it has to wait.
+std::atomic<u64> threshold, slowed, held;
+std::atomic<u64> nextWait;                  // when that much was allocated, whoever allocates waits a moment
 std::atomic<int> count;
 u32 freeKept;                               // free blocks that still have their memory
 
 std::mutex collectLock;
 std::condition_variable collectAsked, collectDone;
+bool noMore;                                               // the program ends, under collectLock
 bool asked;
 std::atomic<u64> finished, begun;
 bool incremental, ready;
 std::atomic<int> paused;
 bool markingNow;
+
+// The collector takes the lock again and again, and whoever waits for it would hardly get it.
+struct Wanting {
+    Wanting() { wanting++; heapLock.lock(); wanting--; }
+    ~Wanting() { heapLock.unlock(); }
+};
 
 struct Spin {
     std::atomic_flag flag = ATOMIC_FLAG_INIT;
@@ -92,7 +105,7 @@ Queue finalizing;
 std::mutex finalizeLock;
 std::condition_variable finalizeAsked;
 bool finalizerWoken;
-Spin finalizableLock;
+Spin finalizableLock, outsideLock;
 
 // ---- Handles: slots in chunks that never move
 
@@ -127,6 +140,15 @@ struct Stack {
         }
         return top ? top->items[--top->count] : nullptr;
     }
+    // Its oldest ones, behind which there is the most to be found.
+    u32 part(Object** to, u32 most) {
+        const u32 taken = top ? std::min(top->count / 2, most) : 0;
+        if (!taken) return 0;
+        memcpy(to, top->items, taken * sizeof(Object*));
+        top->count -= taken;
+        memmove(top->items, top->items + taken, top->count * sizeof(Object*));
+        return taken;
+    }
 };
 Stack grey;
 
@@ -154,29 +176,29 @@ bool marked(const Object* object) {
     const u32 granule = u32((reinterpret_cast<const u8*>(object) - base) % BLOCK) / 16;
     return blocks[number].marks[granule / 64] >> (granule % 64) & 1;
 }
-void reach(Object* object) { if (object && inside(object) && mark(object)) grey.push(object); }
+void reach(Object* object, Stack& to = grey) { if (object && inside(object) && mark(object)) to.push(object); }
 
-void look(Object* object) {
+void look(Object* object, Stack& to) {
     VTable* const table = object->table;
     if (!table) return;  // made this very moment
     const Class* const cls = table->cls;
     if (!cls->isArray()) {
         if (!cls->hasPointers) return;
         u64* const words = reinterpret_cast<u64*>(object);
-        eachPointer(cls->pointers, [&](u32 word) { reach(reinterpret_cast<Object*>(std::atomic_ref<u64>(words[word]).load(std::memory_order_acquire))); });
+        eachPointer(cls->pointers, [&](u32 word) { reach(reinterpret_cast<Object*>(std::atomic_ref<u64>(words[word]).load(std::memory_order_acquire)), to); });
         return;
     }
     const Class* const element = cls->element;
     Array* const array = static_cast<Array*>(object);
     if (isReference(&element->type)) {
         Object** const items = array->items<Object*>();
-        for (u64 n = 0; n < array->length; n++) reach(std::atomic_ref<Object*>(items[n]).load(std::memory_order_acquire));
+        for (u64 n = 0; n < array->length; n++) reach(std::atomic_ref<Object*>(items[n]).load(std::memory_order_acquire), to);
     } else if (element->hasPointers) {
         const u32 step = element->valueSize();
         u8* at = array->data;
         for (u64 n = 0; n < array->length; n++, at += step)
             // Told for the object, whose value comes after two words.
-            eachPointer(element->pointers, [&](u32 word) { reach(reinterpret_cast<Object*>(std::atomic_ref<u64>(reinterpret_cast<u64*>(at)[i64(word) - 2]).load(std::memory_order_acquire))); });
+            eachPointer(element->pointers, [&](u32 word) { reach(reinterpret_cast<Object*>(std::atomic_ref<u64>(reinterpret_cast<u64*>(at)[i64(word) - 2]).load(std::memory_order_acquire)), to); });
     }
 }
 
@@ -188,7 +210,133 @@ void takeHanded() {
         one = next;
     }
 }
-void drain() { while (Object* const object = grey.pop()) look(object); }
+// Looking is mostly waiting for memory, so the next few are asked for while others are looked at.
+struct Ahead {
+    Object* items[8];
+    u32 at = 0, count = 0;
+    Object* next(Stack& from) {
+        while (count < 8) {
+            Object* const object = from.pop();
+            if (!object) break;
+            __builtin_prefetch(object);
+            items[(at + count++) % 8] = object;
+        }
+        if (!count) return nullptr;
+        count--;
+        return items[at++ % 8];
+    }
+};
+u64 drain() {
+    Ahead ahead;
+    u64 count = 0;
+    for (; Object* const object = ahead.next(grey); count++) look(object, grey);
+    return count;
+}
+
+// ---- Several threads that look together, for when everything stands still until they are done. They
+// are woken before that: a thread that stands still may hold what the system needs to wake another.
+
+struct Together {
+    static constexpr u32 MOST = 4, PIECE = 128;    // more than four of them wait for the memory anyway
+    std::mutex lock;
+    std::condition_variable asked;
+    u64 turn = 0;
+    int count = 0;                           // of the helpers there are
+    enum Stage : u32 { Over, Soon, Now };
+    std::atomic<u32> stage{Over}, looking{0}, idle{0}, here{0};
+    std::atomic<u32> block{0};               // the first that is still to be read once more
+    // What one has too much of, and whoever has nothing takes.
+    Spin shelfLock;
+    std::atomic<u32> onShelf{0};
+    Object* shelf[PIECE * MOST];
+};
+Together together;
+
+void give(Stack& own) {
+    const std::lock_guard guard(together.shelfLock);
+    const u32 there = together.onShelf.load(std::memory_order_relaxed);
+    if (there + Together::PIECE <= std::size(together.shelf)) together.onShelf = there + own.part(together.shelf + there, Together::PIECE);
+}
+bool take(Stack& own) {
+    const std::lock_guard guard(together.shelfLock);
+    u32 there = together.onShelf.load(std::memory_order_relaxed);
+    if (!there) return false;
+    for (u32 n = 0; n < Together::PIECE && there; n++) own.push(together.shelf[--there]);
+    together.onShelf = there;
+    return true;
+}
+// What is marked in a few blocks, for references that came there after it was looked at.
+bool lookAgain(Stack& own) {
+    constexpr u32 FEW = 8;
+    if (together.block.load(std::memory_order_relaxed) >= highest) return false;
+    const u32 first = together.block.fetch_add(FEW);
+    for (u32 number = first; number < std::min(first + FEW, highest); number++) {
+        Block& block = blocks[number];
+        u8* const at = base + size_t(number) * BLOCK;
+        if (kinds[number] == LARGE && marked(reinterpret_cast<Object*>(at))) look(reinterpret_cast<Object*>(at), own);
+        if (kinds[number] != SMALL || !block.hasReferences) continue;
+        for (u32 n = 0; n < GRANULES / 64; n++)
+            for (u64 bits = std::atomic_ref<u64>(block.marks[n]).load(std::memory_order_relaxed); bits; bits &= bits - 1)
+                look(reinterpret_cast<Object*>(at + (n * 64 + u32(__builtin_ctzll(bits))) * 16), own);
+    }
+    return first < highest;
+}
+// Who is counted as looking may still put something on the shelf, so all is found when nobody is.
+void lookTogether(Stack& own) {
+    Ahead ahead;
+    for (;;) {
+        while (Object* const object = ahead.next(own)) {
+            look(object, own);
+            if (together.idle.load(std::memory_order_relaxed) && !together.onShelf.load(std::memory_order_relaxed)) give(own);
+        }
+        if (lookAgain(own) || take(own)) continue;
+        together.idle++;
+        together.looking--;
+        for (;;) {
+            if (!together.looking) { together.idle--; return; }
+            if (!together.onShelf) { sys::yield(); continue; }
+            together.looking++;
+            if (take(own)) break;
+            together.looking--;
+        }
+        together.idle--;
+    }
+}
+void help(void*) {
+    sys::nameThread("clr collector");
+    Stack own;
+    for (u64 seen = 0;;) {
+        {
+            std::unique_lock guard(together.lock);
+            together.asked.wait(guard, [&] { return together.turn != seen; });
+            seen = together.turn;
+        }
+        while (together.stage == Together::Soon) sys::yield();
+        // Too late is as good as not at all.
+        together.here++;
+        if (together.stage == Together::Now) {
+            together.looking++;
+            lookTogether(own);
+        }
+        together.here--;
+    }
+}
+void callHelpers() {
+    const std::lock_guard guard(together.lock);
+    const int wanted = std::min(int(Together::MOST), sys::cores()) - 1;
+    while (together.count < wanted && sys::start(help, nullptr, 256 << 10)) together.count++;
+    together.stage = Together::Soon;
+    together.turn++;
+    together.asked.notify_all();
+}
+void drainTogether(bool again) {
+    together.block = again ? 0 : highest;
+    together.looking = 1;
+    together.stage = Together::Now;
+    lookTogether(grey);
+    together.stage = Together::Over;
+    while (together.here) sys::yield();
+}
 
 Object* find(const void* pointer) {
     if (!inside(pointer)) return nullptr;
@@ -228,19 +376,38 @@ u32 takeBlocks(u32 wanted) {
     }
     return ~0u;
 }
+struct Stretch { u32 from, count; };
+std::vector<Stretch> leaving;               // only the collector's thread has to do with it
 void letGo(u32 number, u32 length) {
-    // Some memory is kept for what comes next.
-    const bool keeps = length == 1 && freeKept < 512;
-    for (u32 n = number; n < number + length; n++) kinds[n] = keeps ? DIRTY : FREE;
-    lowestFree = std::min(lowestFree, number);
-    if (keeps) freeKept++;
-    else sys::giveBack(base + size_t(number) * BLOCK, size_t(length) * BLOCK);
+    // As much as is used until the next collection, or it would go and come back every time.
+    const bool keeps = length == 1 && freeKept < threshold / BLOCK;
+    for (u32 n = number; n < number + length; n++) kinds[n] = keeps ? DIRTY : LEAVING;
+    if (keeps) {
+        lowestFree = std::min(lowestFree, number);
+        freeKept++;
+        return;
+    }
+    if (!leaving.empty() && leaving.back().from + leaving.back().count == number) leaving.back().count += length;
+    else leaving.push_back({number, length});
+}
+// Giving back takes the system long, and the more often it is asked the longer. So whole stretches go
+// at a time, and nobody has to wait for that: it is done without the lock.
+void giveBack(bool all) {
+    constexpr u32 MANY = 1024;
+    while (!leaving.empty() && (all || leaving.size() > 1 || leaving[0].count >= MANY)) {
+        const Stretch one = leaving.front();
+        leaving.erase(leaving.begin());
+        sys::giveBack(base + size_t(one.from) * BLOCK, size_t(one.count) * BLOCK);
+        const std::lock_guard guard(heapLock);
+        memset(kinds + one.from, FREE, one.count);
+        lowestFree = std::min(lowestFree, one.from);
+    }
 }
 
 // After a collection what has a mark is what there is.
 void sweep(u32 number) {
     Block& block = blocks[number];
-    if (block.epoch == epoch || isFree(kinds[number]) || kinds[number] == REST) return;
+    if (block.epoch == epoch || isFree(kinds[number]) || kinds[number] == REST || kinds[number] == LEAVING) return;
     block.epoch = epoch;
     if (kinds[number] == LARGE) {
         const bool alive = block.marks[0];
@@ -292,7 +459,7 @@ bool refill(Thread* thread, int references, int number) {
     Thread::Cache& cache = thread->caches[references][number];
     u8*& first = thread->begun[references][number];
     u8 *start = nullptr, *end = nullptr;
-    const std::lock_guard guard(heapLock);
+    const Wanting guard;
     if (first) {
         const u32 current = blockOf(cache.end - 1);
         sweep(current);
@@ -336,15 +503,40 @@ bool refill(Thread* thread, int references, int number) {
     return true;
 }
 
+// Garbage may take a part of what the phone has left, and never much more than what is in use: where
+// little is free, collecting more often is better than being ended by the system.
+void setLimits() {
+    const u64 left = sys::freeMemory();
+    const auto within = [](u64 wanted, u64 least, u64 most) { return std::max(least, std::min(wanted, most)); };
+    const u64 first = within(used / 2, 16 << 20, left / 8);
+    // What was made while the last round came to its end is there already. The program is not to be stopped
+    // for that at once: how far it may go is counted from here.
+    const u64 second = std::max(first, allocated.load()) + within(first * 2, 8 << 20, left / 16);
+    held = second + within(std::max<u64>(32 << 20, used / 2), 8 << 20, left / 16);
+    slowed = second;
+    threshold = first;
+}
+
 void consider() {
     if (allocated.load(std::memory_order_relaxed) < threshold.load(std::memory_order_relaxed) || paused.load(std::memory_order_relaxed) || !ready) return;
     collect(false);
-    // Whoever makes garbage faster than it is found has to wait for it once.
-    if (allocated.load(std::memory_order_relaxed) > threshold.load(std::memory_order_relaxed) * 3) collect(true);
+    // Whoever makes objects faster than they are looked at, as while a level is loaded, is slowed down
+    // in small pieces, the more the closer it gets to the limit: to wait for all of it would be one very
+    // long frame. Only at the limit is there no other way.
+    constexpr u64 PIECE = 256 << 10, MOST = 4;
+    const u64 now = allocated.load(std::memory_order_relaxed), from = slowed.load(std::memory_order_relaxed), limit = held.load(std::memory_order_relaxed);
+    if (now <= from) return;
+    const bool far = now > limit;
+    u64 next = nextWait.load(std::memory_order_relaxed);
+    if (!far && (now < next || !nextWait.compare_exchange_strong(next, now + PIECE))) return;
+    std::unique_lock guard(collectLock);
+    const auto over = [goal = begun.load() + asked] { return finished.load() >= goal; };
+    if (far) collectDone.wait(guard, over);
+    else collectDone.wait_for(guard, std::chrono::microseconds(1000 + 1000 * MOST * (now - from) / (limit - from)), over);
 }
 
 Object* takeLarge(u64 size) {
-    const std::lock_guard guard(heapLock);
+    const Wanting guard;
     const u32 length = u32(alignUp(size, BLOCK) / BLOCK);
     const u32 number = takeBlocks(length);
     if (number == ~0u) return nullptr;
@@ -386,13 +578,18 @@ void searchThreads() {
     }
 }
 
-void searchRest() {
+void searchRest(bool running) {
     permanents.each([](Object* object) { reach(object); });
     statics.each([](const Statics& one) {
         u64* const words = reinterpret_cast<u64*>(one.at);
         eachPointer(one.cls->staticPointers, [&](u32 word) { reach(reinterpret_cast<Object*>(words[word])); });
     });
-    outsides.each([](const Outside& one) { if (one.at) search(one.at, one.at + one.size); });
+    outsides.each([&](const Outside& one) {
+        // While the program runs it may take such a place away. One that stands still may hold the lock.
+        if (running) outsideLock.lock();
+        if (one.at) search(one.at, one.at + one.size);
+        if (running) outsideLock.unlock();
+    });
     handles.each([](const HandleSlot& slot) { if (slot.taken && slot.hold >= u8(Hold::Strong)) reach(slot.object); });
     for (u32 n = finalizing.taken; n < finalizing.items.size; n++) reach(finalizing.items[n]);
 }
@@ -450,13 +647,13 @@ bool finish() {
 void tellThreads(u32 marking) { for (Thread* thread = threads; thread; thread = thread->next) thread->marking = marking; }
 
 void run() {
-    {
-        // Books of the last time that nobody has needed yet.
-        const std::lock_guard guard(heapLock);
-        for (u32 n = 0; n < highest; n++) sweep(n);
-    }
     if (onCollection) onCollection(0);
-    if (incremental) {
+    const bool steps = incremental;
+    // What is made while others are looked at has to be found as well. So the stacks are looked at a few
+    // times, until little is new: the rest is for the last time, when nothing goes on.
+    constexpr u64 LITTLE = 2000;
+    bool first = true;
+    for (int turn = 0; turn < 6; turn++) {
         {
             const Guard guard(threadLock);
             const std::lock_guard heap(heapLock);
@@ -467,11 +664,13 @@ void run() {
             searchThreads();
             goOn();
         }
-        searchRest();
-        drain();
-        // What was handed over meanwhile, as long as that makes sense.
-        for (int turn = 0; turn < 8 && handed.load(); turn++) { takeHanded(); drain(); }
+        if (first) searchRest(true);
+        u64 found = drain();
+        for (int again = 0; again < 8 && handed.load(); again++) { takeHanded(); found += drain(); }
+        if (!first && found < LITTLE) break;
+        first = false;
     }
+    callHelpers();
     {
         const Guard guard(threadLock);
         const std::lock_guard heap(heapLock);
@@ -480,23 +679,29 @@ void run() {
         searchThreads();
         for (Thread* thread = threads; thread; thread = thread->next) if (thread->shaded) thread->shaded->clear();
         takeHanded();
-        if (!incremental) searchRest();
-        drain();
+        if (!steps) searchRest(false);
+        drainTogether(!steps);
         const bool toFinalize = finish();
         markingNow = false;
         tellThreads(0);
         epoch++;
         used = 0;
         allocated = 0;
+        nextWait = 0;
         for (auto& kind : partly) for (auto& some : kind) some.clear();
         goOn();
         if (toFinalize) finalizeAsked.notify_all();
     }
     for (u32 n = 0; n < highest; n++) {
-        const std::lock_guard guard(heapLock);
-        sweep(n);
+        while (wanting) sys::yield();
+        {
+            const std::lock_guard guard(heapLock);
+            sweep(n);
+        }
+        giveBack(false);
     }
-    threshold = std::max<u64>(16 << 20, used / 2);
+    giveBack(true);
+    setLimits();
     count++;
     if (onCollection) onCollection(2);
 }
@@ -538,6 +743,7 @@ void startHeap() {
     distances = table<u32>(blockCount);
     blocks = table<Block>(blockCount);
     rootStatics = [](u8* at, Class* cls) { statics.add({at, cls}); };
+    setLimits();
     sys::start(work, nullptr, 512 << 10);
     ready = true;
 }
@@ -627,11 +833,15 @@ Object* permanent(Object* object) {
     return object;
 }
 void addRoot(void* at, size_t size) { outsides.add({static_cast<u8*>(at), size}); }
-void removeRoot(void* at) { outsides.each([&](Outside& one) { if (one.at == at) one.at = nullptr; }); }
+void removeRoot(void* at) {
+    const std::lock_guard guard(outsideLock);
+    outsides.each([&](Outside& one) { if (one.at == at) one.at = nullptr; });
+}
 
 void collect(bool wait) {
     if (!ready) return;
     std::unique_lock guard(collectLock);
+    if (noMore) return;
     if (!wait && (asked || begun.load() != finished.load())) return;
     const u64 goal = begun.load() + 1;
     asked = true;
@@ -703,6 +913,16 @@ void stopForGood() {
             sys::yield();
         }
     }
+}
+void collectNoMore() {
+    std::unique_lock guard(collectLock);
+    noMore = true;
+    collectDone.wait(guard, [] { return !asked && begun.load() == finished.load(); });
+}
+void endAtOnce(int code) {
+    // Whoever holds this lock may have stopped this thread, and would be gone before letting it go on.
+    threadLock.lock();
+    sys::endProcess(code);
 }
 void eachHeld(const std::function<void(Object*)>& each) { handles.each([&](const HandleSlot& slot) { if (slot.taken && slot.object && slot.hold >= u8(Hold::Strong)) each(slot.object); }); }
 void eachStatics(const std::function<void(u8*, Class*)>& each) { statics.each([&](const Statics& one) { each(one.at, one.cls); }); }

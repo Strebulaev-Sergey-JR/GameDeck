@@ -7,21 +7,57 @@
     android:orientation="vertical"
     android:visibility="gone">
 
+    <!-- One row: the tabs where a tab starts, and deeper the way back and where one is. -->
     <LinearLayout
         android:id="@+id/steam_bar"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp">
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
 
         <ImageButton
             android:id="@+id/steam_back"
             style="@style/Round"
-            android:layout_marginEnd="10dp"
+            android:layout_marginEnd="8dp"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_back" />
+
+        <LinearLayout
+            android:id="@+id/steam_tabs"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/steam_tab_store"
+                style="@style/Segment"
+                android:layout_width="0dp"
+                android:autoSizeMaxTextSize="13sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:text="@string/steam_store" />
+
+            <TextView
+                android:id="@+id/steam_tab_community"
+                style="@style/Segment"
+                android:layout_width="0dp"
+                android:autoSizeMaxTextSize="13sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:text="@string/steam_community" />
+
+            <TextView
+                android:id="@+id/steam_tab_chat"
+                style="@style/Segment"
+                android:layout_width="0dp"
+                android:autoSizeMaxTextSize="13sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeTextType="uniform"
+                android:text="@string/steam_chat" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/steam_title"
@@ -54,7 +90,7 @@
         <ImageButton
             android:id="@+id/steam_call"
             style="@style/Round"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:contentDescription="@string/steam_call"
             android:src="@drawable/ic_call"
             android:visibility="gone" />
@@ -62,40 +98,51 @@
         <ImageButton
             android:id="@+id/steam_search"
             style="@style/Round"
-            android:layout_marginStart="8dp"
+            android:layout_width="36dp"
+            android:layout_marginStart="4dp"
+            android:padding="8dp"
             android:contentDescription="@string/steam_search_hint"
             android:src="@drawable/ic_search" />
 
-        <ImageButton
-            android:id="@+id/steam_cart"
-            style="@style/Round"
-            android:layout_marginStart="8dp"
-            android:contentDescription="@string/steam_cart"
-            android:src="@drawable/ic_cart" />
+        <!-- How many things are in the cart is said on its button. -->
+        <FrameLayout
+            android:id="@+id/steam_cart_box"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="4dp">
+
+            <ImageButton
+                android:id="@+id/steam_cart"
+                style="@style/Round"
+                android:layout_width="36dp"
+                android:layout_gravity="start|center_vertical"
+                android:padding="8dp"
+                android:contentDescription="@string/steam_cart"
+                android:src="@drawable/ic_cart" />
+
+            <TextView
+                android:id="@+id/steam_cart_count"
+                android:layout_width="wrap_content"
+                android:layout_height="16dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/bg_badge"
+                android:elevation="4dp"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="16dp"
+                android:textColor="?attr/onAccent"
+                android:textSize="10sp"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <ImageButton
             android:id="@+id/steam_more"
             style="@style/Round"
-            android:layout_marginStart="8dp"
+            android:layout_width="36dp"
+            android:layout_marginStart="4dp"
+            android:padding="8dp"
             android:contentDescription="@string/steam_more"
             android:src="@drawable/ic_more" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/steam_tabs"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:orientation="horizontal"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp">
-
-        <TextView android:id="@+id/steam_tab_store" style="@style/Segment" android:text="@string/steam_store" />
-
-        <TextView android:id="@+id/steam_tab_wishlist" style="@style/Segment" android:text="@string/steam_wishlist" />
-
-        <TextView android:id="@+id/steam_tab_community" style="@style/Segment" android:text="@string/steam_community" />
-
-        <TextView android:id="@+id/steam_tab_chat" style="@style/Segment" android:text="@string/steam_chat" />
     </LinearLayout>
 
     <FrameLayout

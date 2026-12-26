@@ -54,9 +54,33 @@ class SteamAccount(private val context: Context, val user: Long, val appId: Int)
         // A game without room there has no saves in Steam's cloud.
         if (facts.room <= 0) return null
         val anew = !own.isDirectory
-        val places = SavePlaces(File(prefix, "drive_c"), Games.folder(context, appId), saves(), facts.rules, user)
-        return SaveSync(places, facts.room, facts.mostSaves, File(place, "saves"), File(place, "kept")).apply { if (anew) begin() }
+        return sync(facts, saves()).apply { if (anew) begin() }
     }
+
+    /** The same for looking only, which changes nothing: null also before the game has had a folder here. */
+    fun look(facts: SteamFacts): SaveSync? = if (facts.room <= 0 || !own.isDirectory) null else sync(facts, own)
+
+    private fun sync(facts: SteamFacts, folder: File): SaveSync {
+        val places = SavePlaces(File(prefix, "drive_c"), Games.folder(context, appId), folder, facts.rules, user)
+        return SaveSync(places, facts.room, facts.mostSaves, notes, kept)
+    }
+
+    private val notes get() = File(place, "saves")
+    private val kept get() = File(place, "kept")
+
+    /** The saves that wait for the player's word, when Steam last got some, and what a choice has put aside. */
+    val clash get() = SaveSync.clash(notes)
+    val lastSent get() = SaveSync.lastSent(notes)
+    /** When the choice was made whose losing side can be brought back, in Unix seconds. */
+    val previous get() = SaveSync.previous(kept)?.name?.substringAfter('-')?.toLongOrNull()
+
+    fun choose(mine: Boolean) = SaveSync.choose(notes, kept, mine)
+
+    /** Whether something of the game has still to reach Steam, or the game is running. */
+    val waiting get() = open.isFile
+
+    /** Whether the saves have ever been brought together with the cloud here. */
+    val together get() = notes.isFile
 
     /** Takes what Steam knows of the stats. False when there are none in this game. */
     fun fetchStats(joined: SteamLine.Joined): Boolean {

@@ -149,6 +149,13 @@ private:
     // More than a pointer, or a black sheet that comes and goes.
     static bool much(uint32_t things, uint32_t triangles) { return things >= 4 || triangles >= 40; }
 
+    // Whether anything was drawn upon the picture an effect made, or upon what was laid over that.
+    bool drawnUpon(size_t effect) const {
+        for (size_t i = effect; i < events_.size(); i++)
+            if (events_[i].things && events_[i].to == events_[effect].to) return true;
+        return false;
+    }
+
     // How many effects there had been when a picture was last begun, or gone over by one.
     size_t& since(const void* picture) {
         for (auto& p : pictures_)
@@ -174,6 +181,8 @@ private:
             left += events_[i].things;
             triangles += events_[i].triangles;
             if (!events_[i].replaces || left == before) continue;
+            // A copy that haze or water looks at while the scene goes on where it was: what comes behind it is not upon it.
+            if (!drawnUpon(i)) continue;
             if (found != count && left * (enough ? 8 : 3) > all) break;
             // With next to nothing before it, it is the scene that begins there.
             if ((all - left) * 10 < all) break;
@@ -182,11 +191,12 @@ private:
             enough = much(left, triangles);
         }
         if (found == count) {
-            // Something was laid over the scene and things over that.
-            left = 0;
+            // Something was laid over the scene and things over that. One leaf in front of a haze is none of those.
+            left = triangles = 0;
             for (size_t i = count; i-- > toned;) {
                 left += events_[i].things;
-                if (left && (all - left) * 10 >= all) return i;
+                triangles += events_[i].triangles;
+                if (much(left, triangles) && (all - left) * 10 >= all) return i;
             }
             return count;
         }

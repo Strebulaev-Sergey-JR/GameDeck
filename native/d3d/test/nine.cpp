@@ -1378,7 +1378,7 @@ TEST(shown_smaller_by_nine) {
     p.Windowed = TRUE;
     p.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
     P<IDirect3DDevice9> d;
-    SetEnvironmentVariableA("GAMEDECK_TEST_LEVEL", "4");
+    SetEnvironmentVariableA("GAMEDECK_TEST_LEVEL", "2");
     const HRESULT hr = all->CreateDevice(0, D3DDEVTYPE_HAL, window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &p, &d);
     SetEnvironmentVariableA("GAMEDECK_TEST_LEVEL", nullptr);
     if (FAILED(hr)) return FAIL("no device of Direct3D 9: %08lx", static_cast<unsigned long>(hr));

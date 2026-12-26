@@ -6,8 +6,10 @@
     window.__deviant = true;
 
     var host = location.hostname, path = location.pathname;
-    // Where a password or money is typed, only colours change: nothing there is hidden or moved.
-    var careful = /^(login|checkout)\./.test(host) || /^\/(login|join|cart|checkout|account|steamaccount|digitalgiftcards|phone|twofactor)\b/.test(path);
+    // Where a password or money is typed, or things change hands (the market, trades, the inventory),
+    // only colours change: nothing there is hidden or moved.
+    var careful = /^(login|checkout)\./.test(host) || /^\/(login|join|cart|checkout|account|steamaccount|digitalgiftcards|phone|twofactor|market|tradeoffer)\b/.test(path)
+        || /\/(tradeoffers|inventory)\b/.test(path);
     var chat = host === 'steam-chat.com' || /^\/chat\b/.test(path);
     var kind = chat ? 'dv-chat' : /steamcommunity\.com$/.test(host) ? 'dv-community' : 'dv-store';
 

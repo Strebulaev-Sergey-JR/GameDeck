@@ -30,6 +30,7 @@ fun showItem(view: View, item: Item, images: Images) {
         text = item.review
         visibility = if (item.review == null) View.GONE else View.VISIBLE
     }
+    view.findViewById<TextView>(R.id.item_device)?.visibility = if (item.device) View.VISIBLE else View.GONE
     showPicture(view.findViewById(R.id.item_art), item.image, images, view.px(230))
     showPrice(view.findViewById(R.id.price), item)
 }

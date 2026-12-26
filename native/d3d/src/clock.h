@@ -1,7 +1,7 @@
 // How fast the chip runs just now, for the app's report and for the size of scenes: not every phone lets an app
 // know, and a chip that is busy at half its speed looks just like one that has too much to do.
 //
-// Now and then it is given a little work of its own, some fifty microseconds of nothing but multiplying,
+// What the clock is in MHz only the chip's own count tells, which the driver reads. Now and then it is given a little work of its own, some fifty microseconds of nothing but multiplying,
 // with nothing else going on beside it. The same work takes longer the slower the chip runs.
 #pragma once
 #include "query.h"

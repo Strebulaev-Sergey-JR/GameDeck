@@ -1,11 +1,13 @@
 // Plays the player for programs: x64 code that starts an engine, lends it a few functions and calls
-// the method Run of a class. Usage: run ENGINE.dll LIBRARIES PROGRAM.dll CLASS [steps]
-// With the last one garbage is collected in steps, as a game's player can ask for.
+// the method Run of a class. Usage: run ENGINE.dll LIBRARIES PROGRAM.dll CLASS [steps] [leave]
+// With "steps" garbage is collected in steps, as a game's player can ask for. With "leave" the program
+// shuts the engine down and exits, as a player does, and otherwise it ends at once.
 #include <windows.h>
 #include <psapi.h>
 
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -19,7 +21,7 @@ struct Vector { float x, y, z; };
     F(Assembly*, mono_assembly_load_from_full, (Image*, const char*, int*, int)) F(Class*, mono_class_from_name, (Image*, const char*, const char*)) \
     F(Method*, mono_class_get_method_from_name, (Class*, const char*, int)) F(Object*, mono_runtime_invoke, (Method*, void*, void**, Object**)) \
     F(char*, mono_array_addr_with_size, (Object*, int, uintptr_t)) F(Class*, mono_object_get_class, (Object*)) F(const char*, mono_class_get_name, (Class*)) \
-    F(void, mono_gc_set_incremental, (uint8_t))
+    F(void, mono_gc_set_incremental, (uint8_t)) F(void, mono_unity_jit_cleanup, (Domain*))
 #define DECLARE(result, name, parameters) static result (*name) parameters;
 FUNCTIONS(DECLARE)
 
@@ -52,11 +54,16 @@ int main(int count, char** all) {
     mono_set_dirs(all[2], all[2]);
     const std::string paths = std::string(all[2]) + '\0' + '\0';
     mono_set_assemblies_path_null_separated(paths.c_str());
-    if (count > 5) mono_gc_set_incremental(1);
+    bool leave = false;
+    for (int n = 5; n < count; n++) {
+        if (!strcmp(all[n], "steps")) mono_gc_set_incremental(1);
+        else if (!strcmp(all[n], "leave")) leave = true;
+    }
     LARGE_INTEGER each, begun, now;
     QueryPerformanceFrequency(&each);
     QueryPerformanceCounter(&begun);
-    if (!mono_jit_init_version("bench", "v4.0.30319")) { printf("it does not start\n"); return 1; }
+    Domain* const domain = mono_jit_init_version("bench", "v4.0.30319");
+    if (!domain) { printf("it does not start\n"); return 1; }
     const struct { const char* name; const void* function; } calls[] = {{"Player::Add", reinterpret_cast<void*>(add)}, {"Player::GetPosition", reinterpret_cast<void*>(getPosition)}, {"Player::SetPosition", reinterpret_cast<void*>(setPosition)},
         {"Player::Name", reinterpret_cast<void*>(name)}, {"Player::Update", reinterpret_cast<void*>(updateAll)}, {"Player::Say", reinterpret_cast<void*>(say)}};
     for (const auto& one : calls) mono_add_internal_call(one.name, one.function);
@@ -82,5 +89,11 @@ int main(int count, char** all) {
     if (K32GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory))) printf("memory %llu\n", static_cast<unsigned long long>(memory.PeakPagefileUsage >> 20));
     printf("over\n");
     fflush(stdout);
+    if (leave) {
+        mono_unity_jit_cleanup(domain);
+        printf("shut down\n");
+        fflush(stdout);
+        ExitProcess(0);
+    }
     TerminateProcess(GetCurrentProcess(), 0);
 }

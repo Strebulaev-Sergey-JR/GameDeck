@@ -97,7 +97,15 @@ object Parts {
         return Trial(context, appId, took, waits)
     }
 
-    internal fun good(context: Context, appId: Int, took: Set<Own>) = learned(context, appId, known(context, appId).good(took))
+    private fun runs(context: Context, appId: Int) = File(folder(context), "$appId.ran")
+
+    /** Whether the game has ever been played here: a picture for minutes on end. */
+    fun ran(context: Context, appId: Int) = runs(context, appId).isFile
+
+    internal fun good(context: Context, appId: Int, took: Set<Own>) {
+        learned(context, appId, known(context, appId).good(took))
+        runs(context, appId).writeText("")
+    }
 
     /** The last run says nothing for or against them. */
     internal fun unclear(context: Context, appId: Int) = learned(context, appId, known(context, appId).calm())
